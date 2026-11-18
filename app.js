@@ -1,6 +1,6 @@
 const db = window.mySupabase || window.supabase.createClient(
-    "https://ukuzqhevfpzsufomsalp.supabase.co",
-    "sb_publishable_MJzNY_Jf5md4UxyRRxyo7g_3L0ULc8i"
+     "https://cxrywicgftlvgchbpipm.supabase.co",
+    "sb_publishable_0xKtEhrkPUGMIVZB4cSBhg_zirrliuz"
 );
 window.mySupabase = db;
 
