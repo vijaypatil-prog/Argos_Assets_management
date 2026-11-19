@@ -14,15 +14,12 @@ window.onload = async function () {
 
     if (session) {
         sessionStorage.setItem('argos_logged_user', session.user.email);
-
         if (typeof showDashboardApp === 'function') {
             showDashboardApp();
         }
-
         if (typeof fetchAssetRequests === 'function') {
             await fetchAssetRequests();
         }
-
         if (typeof renderRequestsTable === 'function') {
             renderRequestsTable();
         } else if (typeof refreshAllData === 'function') {
@@ -242,11 +239,13 @@ function showDashboardApp() {
     const userDisplay = document.getElementById('logged-user-display');
     if (userDisplay) userDisplay.innerText = 'User: ' + loggedUser;
     
-    switchTab('dashboard');
+    const lastTab = localStorage.getItem('argos_last_tab') || 'dashboard';
+    switchTab(lastTab);
     refreshAllData();
 }
 
 function switchTab(tabId, element) {
+    localStorage.setItem('argos_last_tab', tabId);
     if (tabId === 'settings') { 
         if (typeof renderAccessEmailsList === 'function') {
             renderAccessEmailsList(); 
@@ -1083,64 +1082,238 @@ function downloadServiceReportPDF() {
     doc.save("Argos_Service_Report.pdf");
 }
 
-function changeAdminPassword(e) {
-    if (e) e.preventDefault();
-    const curr = document.getElementById('set-curr-pass').value;
-    const nuevo = document.getElementById('set-new-pass').value;
-    if (curr !== adminPassword) { alert("Current password incorrect!"); return; }
-    adminPassword = nuevo; localStorage.setItem('argos_admin_pass', adminPassword);
+async function changeAdminPassword(e) {
+  if (e) e.preventDefault();
+
+  const currPassInput = document.getElementById("set-curr-pass");
+  const newPassInput = document.getElementById("set-new-pass");
+
+  const curr = currPassInput?.value.trim() || "";
+  const nuevo = newPassInput?.value.trim() || "";
+
+  if (!curr || !nuevo) {
+    alert("Please enter both Current Password and New Password.");
+    return;
+  }
+
+  if (nuevo.length < 6) {
+    alert("New password must be at least 6 characters long.");
+    return;
+  }
+
+  try {
+    const { data: { session }, error: sessionError } = await db.auth.getSession();
+    if (sessionError || !session || !session.user?.email) {
+      alert("Active login session not found. Please log in again.");
+      return;
+    }
+
+    const { error: signInError } = await db.auth.signInWithPassword({
+      email: session.user.email,
+      password: curr
+    });
+
+    if (signInError) {
+      alert("Current password incorrect!");
+      return;
+    }
+
+    const { error: updateError } = await db.auth.updateUser({
+      password: nuevo
+    });
+
+    if (updateError) {
+      console.error("Password update error:", updateError);
+      alert("Failed to update password: " + updateError.message);
+      return;
+    }
+
+    if (typeof adminPassword !== "undefined") {
+      adminPassword = nuevo;
+    }
+    localStorage.setItem("argos_admin_pass", nuevo);
+
+    const newLog = {
+      timestamp: new Date().toLocaleString(),
+      action: "Password Updated",
+      details: `Password updated for ${session.user.email}`
+    };
+
+    if (typeof auditLogs !== "undefined" && Array.isArray(auditLogs)) {
+      auditLogs.unshift(newLog);
+    }
+
+    const { error: logError } = await db
+      .from("audit_logs")
+      .insert([newLog]);
+
+    if (logError) {
+      console.error("Audit log error:", logError);
+    }
+
+    if (typeof renderAuditLogsTable === "function") {
+      renderAuditLogsTable();
+    }
+
+    if (currPassInput) currPassInput.value = "";
+    if (newPassInput) newPassInput.value = "";
     alert("Password updated!");
+  } catch (err) {
+    console.error("Unexpected error updating password:", err);
+    alert("Something went wrong while updating password.");
+  }
 }
 
-function addAccessEmail(e) {
-    if (e) e.preventDefault();
-    const emailInput = document.getElementById('new-access-email');
-    const email = emailInput.value.trim().toLowerCase();
-    if (accessEmails.includes(email)) { alert("Email already exists!"); return; }
-    accessEmails.push(email); localStorage.setItem('argos_access_emails', JSON.stringify(accessEmails));
-    emailInput.value = ''; renderAccessEmailsList(); alert("Email added!");
+async function addAccessEmail(e) {
+  if (e) e.preventDefault();
+
+  const emailInput = document.getElementById("new-access-email");
+  const email = emailInput?.value.trim().toLowerCase() || "";
+
+  if (!email) {
+    alert("Please enter an email address.");
+    return;
+  }
+
+  if (typeof accessEmails !== "undefined" && Array.isArray(accessEmails) && accessEmails.includes(email)) {
+    alert("Email already exists!");
+    return;
+  }
+
+  try {
+    const { error } = await db
+      .from("access_emails")
+      .insert([{ email }]);
+
+    if (error) {
+      if (error.code === "23505") {
+        alert("Email already exists!");
+      } else {
+        console.error("Error adding access email:", error);
+        alert("Failed to add email: " + error.message);
+      }
+      return;
+    }
+
+    if (typeof accessEmails !== "undefined" && Array.isArray(accessEmails)) {
+      accessEmails.push(email);
+      localStorage.setItem("argos_access_emails", JSON.stringify(accessEmails));
+    }
+
+    if (emailInput) emailInput.value = "";
+    renderAccessEmailsList();
+    alert("Email added!");
+  } catch (err) {
+    console.error("Unexpected error adding access email:", err);
+    alert("Something went wrong while adding email.");
+  }
 }
 
 function renderAccessEmailsList() {
-    const container = document.getElementById('access-emails-list');
-    if (!container) return;
-    container.innerHTML = '';
-    
-    accessEmails.forEach(em => { 
-        container.innerHTML += `
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; padding: 4px 8px; background: #f8f9fa; border-radius: 4px;">
-                <span>${em}</span>
-                <button onclick="removeAccessEmail('${em}')" style="background: #dc3545; color: white; border: none; padding: 2px 8px; border-radius: 4px; cursor: pointer; font-size: 12px;">Delete</button>
-            </div>
-        `;
-    });
+  const container = document.getElementById("access-emails-list");
+  if (!container) return;
+
+  container.innerHTML = "";
+
+  if (typeof accessEmails === "undefined" || !Array.isArray(accessEmails)) return;
+
+  accessEmails.forEach((em) => {
+    container.innerHTML += `
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 6px;">
+        <span>${em}</span>
+        <button type="button" onclick="removeAccessEmail('${em}')" style="background: #dc3545; color: #fff; border: none; padding: 4px 10px; border-radius: 4px; cursor: pointer;">Remove</button>
+      </div>
+    `;
+  });
 }
 
-function removeAccessEmail(emailToRemove) {
-    if (!confirm(`Are you sure you want to remove ${emailToRemove} from the list?`)) {
-        return;
+async function removeAccessEmail(emailToRemove) {
+  if (!confirm(`Are you sure you want to remove ${emailToRemove} from the list?`)) {
+    return;
+  }
+
+  try {
+    const { error } = await db
+      .from("access_emails")
+      .delete()
+      .eq("email", emailToRemove);
+
+    if (error) {
+      console.error("Error removing access email:", error);
+      alert("Failed to remove email: " + error.message);
+      return;
     }
-    accessEmails = accessEmails.filter(e => e !== emailToRemove);
-    localStorage.setItem('argos_access_emails', JSON.stringify(accessEmails));
+
+    if (typeof accessEmails !== "undefined" && Array.isArray(accessEmails)) {
+      accessEmails = accessEmails.filter((item) => item !== emailToRemove);
+      localStorage.setItem("argos_access_emails", JSON.stringify(accessEmails));
+    }
+
     renderAccessEmailsList();
     alert(`${emailToRemove} successfully removed!`);
+  } catch (err) {
+    console.error("Unexpected error removing access email:", err);
+    alert("Something went wrong while removing email.");
+  }
+}
+
+async function fetchAccessEmailsFromSupabase() {
+  try {
+    const { data, error } = await db
+      .from("access_emails")
+      .select("email")
+      .order("id", { ascending: true });
+
+    if (error) {
+      console.error("Error fetching access emails:", error);
+      return;
+    }
+
+    if (Array.isArray(data) && typeof accessEmails !== "undefined") {
+      accessEmails = data.map((row) => row.email);
+      localStorage.setItem("argos_access_emails", JSON.stringify(accessEmails));
+      renderAccessEmailsList();
+    }
+  } catch (err) {
+    console.error("Unexpected error fetching access emails:", err);
+  }
 }
 
 function downloadCompleteBackup() {
+  try {
     const backupData = {
-        assets: assets,
-        employees: employees,
-        requests: assetRequests,
-        auditLogs: auditLogs,
-        exportedAt: new Date().toLocaleString()
+      assets: typeof assets !== "undefined" ? assets : [],
+      employees: typeof employees !== "undefined" ? employees : [],
+      assignmentHistory: typeof assignmentHistory !== "undefined" ? assignmentHistory : [],
+      serviceLogs: typeof serviceLogs !== "undefined" ? serviceLogs : [],
+      assetRequests: typeof assetRequests !== "undefined" ? assetRequests : [],
+      auditLogs: typeof auditLogs !== "undefined" ? auditLogs : [],
+      accessEmails: typeof accessEmails !== "undefined" ? accessEmails : [],
+      exportedAt: new Date().toLocaleString()
     };
-    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(backupData, null, 2));
-    const downloadAnchor = document.createElement('a');
-    downloadAnchor.setAttribute("href", dataStr);
-    downloadAnchor.setAttribute("download", 'Argos_IT_Asset_Backup_' + new Date().toISOString().slice(0,10) + '.json');
+
+    const jsonStr = JSON.stringify(backupData, null, 2);
+    const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+
+    const downloadAnchor = document.createElement("a");
+    downloadAnchor.href = url;
+    downloadAnchor.setAttribute(
+      "download",
+      `Argos_IT_Asset_Backup_${new Date().toISOString().slice(0, 10)}.json`
+    );
     document.body.appendChild(downloadAnchor);
     downloadAnchor.click();
-    downloadAnchor.remove();
+    document.body.removeChild(downloadAnchor);
+    URL.revokeObjectURL(url);
+  } catch (err) {
+    console.error("Backup download failed:", err);
+    alert("Failed to download JSON backup: " + err.message);
+  }
+}
+
+function downloadSystemBackup() {
+  downloadCompleteBackup();
 }
 
 function saveData() {
@@ -1337,6 +1510,134 @@ function handleSaveService(e) {
 function openRequestModal() { document.getElementById('requestModal').style.display = 'flex'; }
 function closeRequestModal() { document.getElementById('requestModal').style.display = 'none'; }
 function closePrintModal() { document.getElementById('printModal').style.display = 'none'; }
+
+async function submitAssetRequest(event) {
+  if (event) event.preventDefault();
+
+  const empId = document.getElementById("req-emp-id")?.value.trim() || "";
+  const empName = document.getElementById("req-emp-name")?.value.trim() || "";
+  const details = document.getElementById("req-details")?.value.trim() || "";
+
+  if (!empId || !empName || !details) {
+    alert("Please fill all required fields.");
+    return;
+  }
+
+  const newRow = {
+    emp_id: empId,
+    emp_name: empName,
+    details: details,
+    status: "Pending",
+    date: new Date().toISOString().split("T")[0],
+  };
+
+  const { data, error } = await db
+    .from("asset_requests")
+    .insert([newRow])
+    .select();
+
+  if (error) {
+    console.error("Error submitting request:", error);
+    alert("Failed to submit request: " + error.message);
+    return;
+  }
+
+  const newLog = {
+    timestamp: new Date().toLocaleString(),
+    action: "Asset Requested",
+    details: `Asset requested by ${empName} (${empId}) - ${details}`
+  };
+
+  if (typeof auditLogs !== "undefined" && Array.isArray(auditLogs)) {
+    auditLogs.unshift(newLog);
+  }
+
+  const { error: logError } = await db
+    .from("audit_logs")
+    .insert([newLog]);
+
+  if (logError) {
+    console.error("Error inserting audit log:", logError);
+  }
+
+  if (typeof renderAuditLogsTable === "function") {
+    renderAuditLogsTable();
+  }
+
+  // Form reset aur modal band karein
+  if (event && event.target) {
+    event.target.reset();
+  }
+  if (typeof closeRequestModal === "function") {
+    closeRequestModal();
+  }
+
+  // List aur badge refresh karein
+  if (typeof fetchRequestsFromSupabase === "function") {
+    await fetchRequestsFromSupabase();
+  } else if (typeof fetchAssetRequests === "function") {
+    await fetchAssetRequests();
+  }
+
+  if (typeof renderRequestsTable === "function") {
+    renderRequestsTable();
+  }
+  if (typeof renderRequestsBadge === "function") {
+    renderRequestsBadge();
+  }
+}
+
+function exportAssetsCSV() {
+  const list = typeof assets !== "undefined" && Array.isArray(assets) ? assets : [];
+
+  if (!list.length) {
+    alert("No assets to export.");
+    return;
+  }
+
+  const headers = [
+    "Serial / Tag",
+    "Model / Name",
+    "Category",
+    "Status",
+    "Assigned To",
+    "Purchase Date",
+    "Vendor",
+    "Cost"
+  ];
+
+  const escapeCSV = (val) => {
+    const str = val === null || val === undefined ? "" : String(val);
+    return `"${str.replace(/"/g, '""')}"`;
+  };
+
+  const rows = list.map((a) => [
+    a.serial || a.serial_tag || "",
+    a.model || a.name || "",
+    a.category || "",
+    a.status || "",
+    a.assignedTo || a.assigned_to || "",
+    a.purchaseDate || a.purchase_date || "",
+    a.vendor || "",
+    a.cost ?? ""
+  ]);
+
+  const csvContent =
+    [headers, ...rows]
+      .map((row) => row.map(escapeCSV).join(","))
+      .join("\n");
+
+  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+
+  const link = document.createElement("a");
+  link.href = url;
+  link.setAttribute("download", `assets_inventory_${new Date().toISOString().split("T")[0]}.csv`);
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
 
 // --- PART 9: Deletion Logic, Global Refresh, Warranty Alerts & Bulk CSV Import ---
 
