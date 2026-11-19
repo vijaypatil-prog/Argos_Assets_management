@@ -1595,6 +1595,17 @@ function exportAssetsCSV() {
     return;
   }
 
+  const escapeHtml = (val) => {
+    if (val === null || val === undefined) return "";
+    return String(val)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/[\r\n]+/g, " ")
+      .trim();
+  };
+
   const headers = [
     "Serial / Tag",
     "Model / Name",
@@ -1603,36 +1614,98 @@ function exportAssetsCSV() {
     "Assigned To",
     "Purchase Date",
     "Vendor",
-    "Cost"
+    "Cost (INR)"
   ];
 
-  const escapeCSV = (val) => {
-    const str = val === null || val === undefined ? "" : String(val);
-    return `"${str.replace(/"/g, '""')}"`;
-  };
+  const rows = list.map((a) => {
+    const serial = a.serial_tag ?? a.serialTag ?? a.serial ?? "";
+    const model = a.model_number ?? a.modelNumber ?? a.model ?? a.name ?? "";
+    const category = a.category ?? "";
+    const status = a.status ?? "";
+    const assignedTo = a.assigned_to ?? a.assignedTo ?? "Unassigned";
+    const purchaseDate = a.date ?? a.purchase_date ?? a.purchaseDate ?? "";
+    const vendor = a.vendor ?? "";
+    const rawCost = a.cost;
+    const formattedCost =
+      rawCost !== null && rawCost !== undefined && rawCost !== "" && !isNaN(Number(rawCost))
+        ? `₹${Number(rawCost).toLocaleString("en-IN")}`
+        : escapeHtml(rawCost ?? "");
 
-  const rows = list.map((a) => [
-    a.serial || a.serial_tag || "",
-    a.model || a.name || "",
-    a.category || "",
-    a.status || "",
-    a.assignedTo || a.assigned_to || "",
-    a.purchaseDate || a.purchase_date || "",
-    a.vendor || "",
-    a.cost ?? ""
-  ]);
+    return `
+      <tr>
+        <td style="padding:7px 10px; border:1px solid #cbd5e1; mso-number-format:'\\@';">${escapeHtml(serial)}</td>
+        <td style="padding:7px 10px; border:1px solid #cbd5e1; mso-number-format:'\\@';">${escapeHtml(model)}</td>
+        <td style="padding:7px 10px; border:1px solid #cbd5e1;">${escapeHtml(category)}</td>
+        <td style="padding:7px 10px; border:1px solid #cbd5e1; font-weight:bold;">${escapeHtml(status)}</td>
+        <td style="padding:7px 10px; border:1px solid #cbd5e1;">${escapeHtml(assignedTo)}</td>
+        <td style="padding:7px 10px; border:1px solid #cbd5e1; mso-number-format:'\\@';">${escapeHtml(purchaseDate)}</td>
+        <td style="padding:7px 10px; border:1px solid #cbd5e1;">${escapeHtml(vendor)}</td>
+        <td style="padding:7px 10px; border:1px solid #cbd5e1; text-align:right;">${formattedCost}</td>
+      </tr>
+    `;
+  }).join("");
 
-  const csvContent =
-    [headers, ...rows]
-      .map((row) => row.map(escapeCSV).join(","))
-      .join("\n");
+  const todayStr = new Date().toISOString().split("T")[0];
 
-  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  const excelHtml = `
+    <html xmlns:o="urn:schemas-microsoft-com:office:office"
+          xmlns:x="urn:schemas-microsoft-com:office:excel"
+          xmlns="http://www.w3.org/TR/REC-html40">
+    <head>
+      <meta charset="UTF-8">
+      <!--[if gte mso 9]>
+      <xml>
+        <x:ExcelWorkbook>
+          <x:ExcelWorksheets>
+            <x:ExcelWorksheet>
+              <x:Name>Assets Inventory</x:Name>
+              <x:WorksheetOptions>
+                <x:DisplayGridlines/>
+              </x:WorksheetOptions>
+            </x:ExcelWorksheet>
+          </x:ExcelWorksheets>
+        </x:ExcelWorkbook>
+      </xml>
+      <![endif]-->
+    </head>
+    <body style="font-family: Calibri, Arial, sans-serif; font-size: 11pt;">
+      <table style="border-collapse: collapse; width: 100%;">
+        <tr>
+          <td colspan="8" style="background-color: #0f172a; color: #ffffff; font-size: 16pt; font-weight: bold; padding: 12px 10px; border: 1px solid #0f172a;">
+            ARGOS ASSETS INVENTORY REPORT
+          </td>
+        </tr>
+        <tr>
+          <td colspan="8" style="background-color: #f1f5f9; color: #334155; font-size: 10pt; padding: 6px 10px; border: 1px solid #cbd5e1;">
+            Generated On: <strong>${todayStr}</strong> &nbsp;|&nbsp; Total Assets: <strong>${list.length}</strong>
+          </td>
+        </tr>
+        <tr><td colspan="8" style="height: 8px;"></td></tr>
+        <thead>
+          <tr>
+            ${headers.map((h) => `
+              <th style="background-color: #1d4ed8; color: #ffffff; font-weight: bold; padding: 9px 10px; border: 1px solid #1e40af; text-align: left;">
+                ${escapeHtml(h)}
+              </th>
+            `).join("")}
+          </tr>
+        </thead>
+        <tbody>
+          ${rows}
+        </tbody>
+      </table>
+    </body>
+    </html>
+  `;
+
+  const blob = new Blob(["\uFEFF" + excelHtml], {
+    type: "application/vnd.ms-excel;charset=utf-8;"
+  });
   const url = URL.createObjectURL(blob);
 
   const link = document.createElement("a");
   link.href = url;
-  link.setAttribute("download", `assets_inventory_${new Date().toISOString().split("T")[0]}.csv`);
+  link.setAttribute("download", `assets_inventory_${todayStr}.xls`);
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
