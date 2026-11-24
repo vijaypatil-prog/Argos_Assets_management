@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Argos Watch - Asset Stickers</title>
+<style>
+  * { box-sizing: border-box; font-family: Arial, sans-serif; }
+  body { margin: 0; padding: 20px; background: #f8fafc; color: #0f172a; }
+  .controls {
+    max-width: 900px; margin: 0 auto 24px auto; background: #fff;
+    padding: 16px; border-radius: 10px; border: 1px solid #cbd5e1;
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: end;
+  }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  label { font-size: 12px; font-weight: 600; }
+  select, input { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; }
+  button {
+    padding: 9px 16px; border: none; border-radius: 6px; cursor: pointer;
+    font-weight: 600; font-size: 13px; color: #fff; background: #4f46e5;
+  }
+  button.print-btn { background: #0d9488; }
+  .sheet {
+    max-width: 900px; margin: 0 auto;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+  }
+  .sticker {
+    background: #fff; border: 1.5px solid #0f172a; border-radius: 6px;
+    padding: 10px 12px; display: flex; flex-direction: column; justify-content: center;
+    min-height: 78px; page-break-inside: avoid;
+  }
+  .brand { font-size: 9px; font-weight: 700; letter-spacing: 0.8px; color: #475569; }
+  .serial { font-size: 17px; font-weight: 800; margin: 3px 0; color: #0f172a; }
+  .cat { font-size: 11px; font-weight: 600; color: #334155; }
+
+  @media print {
+    body { background: #fff; padding: 0; }
+    .controls { display: none; }
+    .sheet { max-width: 100%; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .sticker { border: 1px dashed #334155; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="controls">
+    <div class="field">
+      <label>Asset Category</label>
+      <select id="catSelect"></select>
+    </div>
+    <div class="field">
+      <label>Start No.</label>
+      <input type="number" id="startNum" value="1" min="1" style="width: 85px;">
+    </div>
+    <div class="field">
+      <label>End No.</label>
+      <input type="number" id="endNum" value="12" min="1" style="width: 85px;">
+    </div>
+    <button type="button" onclick="renderStickers()">Generate</button>
+    <button type="button" class="print-btn" onclick="window.print()">Print Stickers</button>
+  </div>
+
+  <div class="sheet" id="stickerSheet"></div>
+
+<script>
+  const items = [
+    { prefix: "ARG-LAP", label: "LAPTOP" },
+    { prefix: "ARG-MON", label: "MONITOR" },
+    { prefix: "ARG-PC", label: "PC (CPU)" },
+    { prefix: "ARG-KEY", label: "KEYBOARD" },
+    { prefix: "ARG-MSE", label: "MOUSE" },
+    { prefix: "ARG-HDP", label: "HEADPHONE" },
+    { prefix: "ARG-HDMI", label: "HDMI CABLE" },
+    { prefix: "ARG-PWA", label: "POWER ADAPTER" },
+    { prefix: "ARG-MSP", label: "MOUSE PAD" },
+    { prefix: "ARG-DKM", label: "DESKTOP MAT" },
+    { prefix: "ARG-PWC", label: "POWER CABLE" },
+    { prefix: "ARG-TEL", label: "TELEPHONE" },
+    { prefix: "ARG-MOB", label: "MOBILE" },
+    { prefix: "ARG-WFD", label: "WIFI DONGLE" },
+    { prefix: "ARG-EXB", label: "EXTENSION BORD" },
+    { prefix: "ARG-PRT", label: "PRINTER" },
+    { prefix: "ARG-USBH", label: "USB HUB" }
+  ];
+
+  const catSelect = document.getElementById("catSelect");
+  items.forEach((it, idx) => {
+    const opt = document.createElement("option");
+    opt.value = idx;
+    opt.textContent = `${it.prefix}-001 - ${it.label}`;
+    catSelect.appendChild(opt);
+  });
+
+  function renderStickers() {
+    const item = items[Number(catSelect.value) || 0];
+    let start = parseInt(document.getElementById("startNum").value, 10) || 1;
+    let end = parseInt(document.getElementById("endNum").value, 10) || start;
+    if (end < start) end = start;
+    if (end - start > 200) end = start + 200;
+
+    const sheet = document.getElementById("stickerSheet");
+    sheet.innerHTML = "";
+
+    for (let i = start; i <= end; i++) {
+      const numStr = String(i).padStart(3, "0");
+      const div = document.createElement("div");
+      div.className = "sticker";
+      div.innerHTML = `
+        <div class="brand">ARGOS WATCH IT</div>
+        <div class="serial">${item.prefix}-${numStr}</div>
+        <div class="cat">${item.label}</div>
+      `;
+      sheet.appendChild(div);
+    }
+  }
+
+  catSelect.addEventListener("change", renderStickers);
+  renderStickers();
+</script>
+</body>
+</html>

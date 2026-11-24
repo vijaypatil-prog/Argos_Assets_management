@@ -1,5 +1,5 @@
 const db = window.mySupabase || window.supabase.createClient(
-     "https://cxrywicgftlvgchbpipm.supabase.co",
+    "https://cxrywicgftlvgchbpipm.supabase.co",
     "sb_publishable_0xKtEhrkPUGMIVZB4cSBhg_zirrliuz"
 );
 window.mySupabase = db;
@@ -10,56 +10,36 @@ window.onload = async function () {
         showLoginScreen();
     }
 
-    const { data: { session } } = await db.auth.getSession();
+    try {
+        const { data: { session } } = await db.auth.getSession();
 
-    if (session) {
-        sessionStorage.setItem('argos_logged_user', session.user.email);
-        if (typeof showDashboardApp === 'function') {
-            showDashboardApp();
+        if (session && session.user) {
+            sessionStorage.setItem('argos_logged_user', session.user.email);
+            if (typeof showDashboardApp === 'function') {
+                showDashboardApp();
+            }
+            if (typeof refreshAllData === 'function') {
+                await refreshAllData();
+            }
+        } else {
+            sessionStorage.removeItem('argos_logged_user');
+            if (typeof showLoginScreen === 'function') {
+                showLoginScreen();
+            }
         }
-        if (typeof fetchAssetRequests === 'function') {
-            await fetchAssetRequests();
-        }
-        if (typeof renderRequestsTable === 'function') {
-            renderRequestsTable();
-        } else if (typeof refreshAllData === 'function') {
-            refreshAllData();
-        }
-    } else {
+    } catch (err) {
+        console.error("Session check error:", err);
         sessionStorage.removeItem('argos_logged_user');
         if (typeof showLoginScreen === 'function') {
             showLoginScreen();
         }
     }
-};
+}; 
 
-async function logoutSystem() {
-    try {
-        if (typeof stopQrScanner === 'function') stopQrScanner();
-        
-        // Safe Supabase signout with error handling
-        const supabaseInstance = typeof db !== 'undefined' ? db : (typeof supabaseClient !== 'undefined' ? supabaseClient : null);
-        if (supabaseInstance && supabaseInstance.auth) {
-            await supabaseInstance.auth.signOut();
-        }
-    } catch (err) {
-        console.error("Logout error details:", err);
-    }
-    
-    // Hamesha session clear aur login screen show honi chahiye
-    sessionStorage.removeItem('argos_logged_user');
-    localStorage.removeItem('supabase.auth.token');
-    
-    if (typeof showLoginScreen === 'function') {
-        showLoginScreen();
-    } else {
-        window.location.reload(); // Fallback
-    }
-}
 // --- PART 1: Initialization, State & Navigation ---
 
 let assets = [];
-let employees = []; 
+let employees = [];
 
 let assignmentHistory = JSON.parse(localStorage.getItem('argos_history')) || [];
 let serviceLogs = JSON.parse(localStorage.getItem('argos_service_logs')) || [];
@@ -79,7 +59,7 @@ async function fetchAssetsFromSupabase() {
             console.error("Supabase error fetching assets:", error);
             return;
         }
-        
+
         assets = (data || []).map(item => {
             let rawStatus = item.status ? item.status.toString().trim().toLowerCase() : 'in stock';
             let formattedStatus = 'In Stock';
@@ -114,11 +94,11 @@ async function fetchAssetsFromSupabase() {
                 maintenanceLogs: item.maintenance_logs || []
             };
         });
-        console.log("Assets with formatted status loaded:", assets);
+        console.log("Assets loaded:", assets);
     } catch (err) {
         console.error("Execution error:", err);
     }
-}
+}  
 
 // Employees fetch function
 async function fetchEmployeesFromSupabase() {
@@ -168,7 +148,6 @@ let auditLogs = [];
 // Supabase se Audit Logs fetch karne ka safe function
 async function fetchAuditLogsFromSupabase() {
     try {
-        // Check karein ki db ya supabaseClient me se kya available hai
         const supabaseInstance = typeof db !== 'undefined' ? db : (typeof supabaseClient !== 'undefined' ? supabaseClient : null);
         if (!supabaseInstance) return;
 
@@ -188,10 +167,10 @@ async function handleCombinedLogin(e) {
     if (e) e.preventDefault();
     const emailInput = document.getElementById('login-email-input');
     const passInput = document.getElementById('login-pass-input');
-    
+
     const enteredEmail = emailInput ? emailInput.value.trim() : '';
     const enteredPass = passInput ? passInput.value.trim() : '';
-    
+
     if (!enteredEmail || !enteredPass) {
         alert("Please enter both email and password!");
         return;
@@ -209,10 +188,15 @@ async function handleCombinedLogin(e) {
     }
 
     alert("Login Successful!");
-    sessionStorage.setItem('argos_logged_user', data.user.email);
-    
+    if (data && data.user) {
+        sessionStorage.setItem('argos_logged_user', data.user.email);
+    }
+
     if (typeof showDashboardApp === 'function') {
         showDashboardApp();
+    }
+    if (typeof refreshAllData === 'function') {
+        await refreshAllData();
     }
 }
 
@@ -227,6 +211,18 @@ function showLoginScreen() {
     if (passInput) passInput.value = '';
 }
 
+async function logoutSystem() {
+    try {
+        if (typeof db !== 'undefined' && db.auth) {
+            await db.auth.signOut();
+        }
+    } catch (err) {
+        console.error("Logout error:", err);
+    }
+    sessionStorage.removeItem('argos_logged_user');
+    showLoginScreen();
+}  
+
 function showDashboardApp() {
     const overlay = document.getElementById('login-overlay');
     const sidebar = document.getElementById('app-sidebar');
@@ -234,11 +230,11 @@ function showDashboardApp() {
     if (overlay) overlay.style.display = 'none';
     if (sidebar) sidebar.style.display = 'flex';
     if (mainContent) mainContent.style.display = 'flex';
-    
+
     const loggedUser = sessionStorage.getItem('argos_logged_user') || 'Manager';
     const userDisplay = document.getElementById('logged-user-display');
     if (userDisplay) userDisplay.innerText = 'User: ' + loggedUser;
-    
+
     const lastTab = localStorage.getItem('argos_last_tab') || 'dashboard';
     switchTab(lastTab);
     refreshAllData();
@@ -246,33 +242,33 @@ function showDashboardApp() {
 
 function switchTab(tabId, element) {
     localStorage.setItem('argos_last_tab', tabId);
-    if (tabId === 'settings') { 
+    if (tabId === 'settings') {
         if (typeof renderAccessEmailsList === 'function') {
-            renderAccessEmailsList(); 
+            renderAccessEmailsList();
         }
     }
 
     // 1. Saare tab contents se 'active' hatayein aur display none karein
     document.querySelectorAll('.tab-content').forEach(el => {
         el.classList.remove('active');
-        el.style.display = 'none'; 
+        el.style.display = 'none';
     });
-    
+
     // 2. Sidebar items ki active state synchronize karein
     document.querySelectorAll('.sidebar ul li').forEach(el => {
         el.classList.remove('active');
         const onclickAttr = el.getAttribute('onclick') || '';
-        if ((element && element === el) || onclickAttr.includes('${tabId}') || onclickAttr.includes("${tabId}")) {
+        if ((element && element === el) || onclickAttr.includes(`'${tabId}'`) || onclickAttr.includes(`"${tabId}"`)) {
             el.classList.add('active');
         }
     });
-    
+
     // 3. Exact ID match (Dono formats: 'tab-assign' ya direct 'assign')
     let targetTab = document.getElementById('tab-' + tabId);
     if (!targetTab) {
         targetTab = document.getElementById(tabId);
     }
-    
+
     // 4. Fallback: Agar phir bhi na mile toh data-attribute ya class se dhoondhein
     if (!targetTab) {
         targetTab = document.querySelector(`[data-tab="${tabId}"], .tab-${tabId}`);
@@ -280,7 +276,7 @@ function switchTab(tabId, element) {
 
     if (targetTab) {
         targetTab.classList.add('active');
-        targetTab.style.display = 'block'; 
+        targetTab.style.display = 'block';
     } else {
         console.warn('Warning: Target tab content not found for id:', tabId);
     }
@@ -300,7 +296,7 @@ function showDashboardStatModal(type) {
     else if (type === 'damaged-office') { switchTab('assets'); document.getElementById('asset-filter-status').value = 'Damaged (In Office)'; filterAssetsTable(); }
     else if (type === 'scrapped') { switchTab('assets'); document.getElementById('asset-filter-status').value = 'Scrapped'; filterAssetsTable(); }
     else if (type === 'employees') { switchTab('employees'); renderEmployeesTable(''); }
-}
+}  
 
 let categoryChartInstance = null;
 let statusChartInstance = null;
@@ -361,17 +357,17 @@ function renderRequestsBadge() {
 function renderBreakdownTable() {
     const tbody = document.getElementById('dashboard-breakdown-tbody');
     if (!tbody) return;
-    
+
     let uniqueCategories = [...new Set(assets.map(a => a.category || 'Other'))];
     let html = '';
-    
+
     uniqueCategories.forEach(cat => {
         const catAssets = assets.filter(a => (a.category || 'Other') === cat);
         const catTotal = catAssets.length;
         const catAssigned = catAssets.filter(a => a.status === 'Assigned').length;
         const catStock = catAssets.filter(a => a.status === 'In Stock').length;
         const catRepair = catAssets.filter(a => a.status === 'Under Repair' || a.status === 'Scrapped' || a.status.includes('Damaged')).length;
-        
+
         html += '<tr style="cursor:pointer;" onclick="openDashboardPopup(\'Category: ' + cat + '\', \'' + cat + '\', \'category\')">' +
                     '<td><strong>' + cat + '</strong></td>' +
                     '<td><span class="badge badge-assigned" style="cursor:pointer;">' + catTotal + ' Total</span></td>' +
@@ -396,11 +392,11 @@ function renderDashboardBreakdowns() {
                 deptMap[dept].push(a);
             }
         });
-        
-        if (Object.keys(deptMap).length === 0) { 
-            deptList.innerHTML = '<p style="color:var(--text-muted); font-size:13px;">No assets assigned.</p>'; 
+
+        if (Object.keys(deptMap).length === 0) {
+            deptList.innerHTML = '<p style="color:var(--text-muted); font-size:13px;">No assets assigned.</p>';
         } else {
-            for (let dept in deptMap) { 
+            for (let dept in deptMap) {
                 let count = deptMap[dept].length;
                 let div = document.createElement('div');
                 div.style.cssText = "display:flex; justify-content:space-between; align-items:center; font-size:13px; padding:8px 0; border-bottom:1px solid var(--border-color); cursor:pointer;";
@@ -414,8 +410,8 @@ function renderDashboardBreakdowns() {
     const recentLogsBody = document.getElementById('dashboard-recent-logs');
     if (recentLogsBody) {
         recentLogsBody.innerHTML = '';
-        if (assignmentHistory.length === 0) { 
-            recentLogsBody.innerHTML = '<tr><td colspan="3" style="text-align:center; color:var(--text-muted);">No activity recorded.</td></tr>'; 
+        if (assignmentHistory.length === 0) {
+            recentLogsBody.innerHTML = '<tr><td colspan="3" style="text-align:center; color:var(--text-muted);">No activity recorded.</td></tr>';
         } else {
             assignmentHistory.slice().reverse().slice(0, 5).forEach(h => {
                 let tr = document.createElement('tr');
@@ -430,10 +426,10 @@ function openDashboardPopup(title, filterKey, type) {
     const titleEl = document.getElementById('dashboard-popup-title');
     const contentEl = document.getElementById('dashboard-popup-content');
     if (!titleEl || !contentEl) return;
-    
+
     titleEl.innerText = title;
     let matchedAssets = [];
-    
+
     if (type === 'category') {
         matchedAssets = assets.filter(a => (a.category || 'Other') === filterKey);
     } else if (type === 'department') {
@@ -444,7 +440,7 @@ function openDashboardPopup(title, filterKey, type) {
             return dept === filterKey;
         });
     }
-    
+
     if (matchedAssets.length === 0) {
         contentEl.innerHTML = '<p style="color:var(--text-muted);">No assets found for this selection.</p>';
     } else {
@@ -465,21 +461,21 @@ function renderAuditLogs() {
     const tbody = document.getElementById('audit-logs-body');
     const query = document.getElementById('audit-search-input') ? document.getElementById('audit-search-input').value.toLowerCase() : '';
     const selectedCategory = document.getElementById('audit-category-filter') ? document.getElementById('audit-category-filter').value : '';
-    
+
     if (!tbody) return;
     tbody.innerHTML = '';
     let filteredLogs = auditLogs.filter(log => {
-        let textMatch = (log.timestamp && log.timestamp.toLowerCase().includes(query)) || 
-                        (log.date && log.date.toLowerCase().includes(query)) || 
-                        (log.action && log.action.toLowerCase().includes(query)) || 
+        let textMatch = (log.timestamp && log.timestamp.toLowerCase().includes(query)) ||
+                        (log.date && log.date.toLowerCase().includes(query)) ||
+                        (log.action && log.action.toLowerCase().includes(query)) ||
                         (log.details && log.details.toLowerCase().includes(query));
-        
+
         let categoryMatch = true;
         if (selectedCategory) {
             let assetFound = assets.find(a => log.details && log.details.includes(a.serial));
             categoryMatch = assetFound && assetFound.category === selectedCategory;
         }
-        
+
         return textMatch && categoryMatch;
     });
 
@@ -497,7 +493,7 @@ function renderAuditLogs() {
         tr.innerHTML = '<td><small>' + logDate + '</small></td><td><strong>' + logAction + '</strong></td><td>' + logDetails + '</td>';
         tbody.appendChild(tr);
     });
-}
+} 
 
 // --- PART 3: Inventory, Employees, Challan Modal & QR Scanner ---
 
@@ -516,9 +512,9 @@ function filterAssetsTable() {
     const tbody = document.getElementById('assets-table-body');
     if (!tbody) return;
     tbody.innerHTML = '';
-    if (filtered.length === 0) { 
-        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">No matching assets found.</td></tr>'; 
-        return; 
+    if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">No matching assets found.</td></tr>';
+        return;
     }
 
     filtered.forEach(a => {
@@ -526,7 +522,7 @@ function filterAssetsTable() {
         if (a.status === 'Assigned') badgeClass = 'badge-assigned';
         else if (a.status.includes('Damaged')) badgeClass = 'badge-alert';
         else if (a.status === 'Scrapped') badgeClass = 'badge-scrapped';
-        
+
         let tr = document.createElement('tr');
         tr.style.cursor = 'pointer';
         tr.innerHTML = '<td><span onclick="openAssetHistory(\'' + a.serial + '\')" style="color: #2563EB; font-weight: 600; cursor: pointer; text-decoration: underline;">' + a.serial + '</span><br><small style="color:var(--text-muted);">' + (a.model || '') + '</small></td>' +
@@ -534,8 +530,8 @@ function filterAssetsTable() {
                        '<td>Purchased: ' + a.date + '</td>' +
                        '<td>' + (a.vendor || 'N/A') + ' (' + '₹' + (a.cost || 0) + ')</td>' +
                        '<td><span class="badge ' + badgeClass + '">' + a.status + '</span></td>' +
-                       '<td><button class="btn" style="background:#0284C7; color:#FFF; padding:4px 8px; font-size:11px; margin-right:4px;" onclick="openMaintenanceModal(\'' + a.serial + '\')">Repair Log</button>' +
-                       '<button class="btn" style="background:#EF4444; color:#FFF; padding:4px 8px; font-size:11px;" onclick="deleteAsset(\'' + a.serial + '\')">Delete</button></td>';
+                       '<td><button class="btn" style="background:#0284C7; color:#FFF; padding:4px 8px; font-size:11px; margin-right:4px;" onclick="event.stopPropagation(); openMaintenanceModal(\'' + a.serial + '\')">Repair Log</button>' +
+                       '<button class="btn" style="background:#EF4444; color:#FFF; padding:4px 8px; font-size:11px;" onclick="event.stopPropagation(); deleteAsset(\'' + a.serial + '\')">Delete</button></td>';
         tr.onclick = function() { openAssetDetailModal(a.serial); };
         tbody.appendChild(tr);
     });
@@ -547,12 +543,12 @@ function openAssetDetailModal(serial) {
     const titleEl = document.getElementById('asset-detail-title');
     const contentEl = document.getElementById('asset-detail-content');
     if (!titleEl || !contentEl) return;
-    
+
     titleEl.innerText = "Asset Details: " + a.serial;
     let emp = a.assignedTo ? employees.find(e => e.id === a.assignedTo) : null;
     let assignedInfo = emp ? emp.name + ' (ID: ' + emp.id + ', Dept: ' + emp.dept + ')' : 'Not Assigned / In Stock';
-    
-    contentEl.innerHTML = 
+
+    contentEl.innerHTML =
         '<p><strong>Serial Number:</strong> ' + a.serial + '</p>' +
         '<p><strong>Category:</strong> ' + a.category + '</p>' +
         '<p><strong>Model:</strong> ' + (a.model || 'N/A') + '</p>' +
@@ -565,7 +561,7 @@ function openAssetDetailModal(serial) {
         '<p><strong>Vendor:</strong> ' + (a.vendor || 'N/A') + '</p>' +
         '<p><strong>Cost:</strong> ₹' + (a.cost || 0) + '</p>' +
         '<p><strong>Invoice Number:</strong> ' + (a.invoiceNo || 'N/A') + '</p>';
-        
+
     document.getElementById('assetDetailModal').style.display = 'flex';
 }
 function closeAssetDetailModal() { document.getElementById('assetDetailModal').style.display = 'none'; }
@@ -575,32 +571,32 @@ function startQrScanner() {
     const readerEl = document.getElementById('reader');
     if (!readerEl) return;
     readerEl.innerHTML = '';
-    
+
     if (typeof Html5Qrcode !== 'undefined') {
         html5QrCode = new Html5Qrcode("reader");
         html5QrCode.start(
-            { facingMode: "environment" }, 
-            { fps: 10, qrbox: { width: 250, height: 250 } }, 
-            (decodedText) => { 
-                handleScannedCode(decodedText); 
-                stopQrScanner(); 
-            }, 
+            { facingMode: "environment" },
+            { fps: 10, qrbox: { width: 250, height: 250 } },
+            (decodedText) => {
+                handleScannedCode(decodedText);
+                stopQrScanner();
+            },
             (errorMessage) => {}
-        ).catch(err => { 
-            console.error(err); 
-            alert("Camera access error or permission denied!"); 
+        ).catch(err => {
+            console.error(err);
+            alert("Camera access error or permission denied!");
         });
     } else {
         alert("QR Scanner library not loaded properly!");
     }
 }
-function stopQrScanner() { 
-    if (html5QrCode) { 
+function stopQrScanner() {
+    if (html5QrCode) {
         html5QrCode.stop().then(() => {
             html5QrCode.clear();
             html5QrCode = null;
-        }).catch(() => { html5QrCode = null; }); 
-    } 
+        }).catch(() => { html5QrCode = null; });
+    }
 }
 
 function handleScannedCode(serial) {
@@ -638,7 +634,7 @@ function renderEmployeesTable(searchQuery = '') {
         tr.onclick = function() { openEmployeeDetailModal(e.id); };
         tbody.appendChild(tr);
     });
-}
+} 
 
 function openEmployeeDetailModal(empId) {
     const emp = employees.find(e => e.id === empId);
@@ -646,9 +642,9 @@ function openEmployeeDetailModal(empId) {
     const titleEl = document.getElementById('emp-detail-title');
     const contentEl = document.getElementById('emp-detail-content');
     if (!titleEl || !contentEl) return;
-    
+
     titleEl.innerText = "Employee Profile: " + emp.name + " (" + emp.id + ")";
-    
+
     let assignedListHtml = '<ul style="margin-left: 20px; margin-top: 5px;">';
     if (emp.assigned && emp.assigned.length > 0) {
         emp.assigned.forEach(serial => {
@@ -673,7 +669,7 @@ function openEmployeeDetailModal(empId) {
     }
     historyHtml += '</ul>';
 
-    contentEl.innerHTML = 
+    contentEl.innerHTML =
         '<p><strong>Name:</strong> ' + emp.name + '</p>' +
         '<p><strong>Employee ID:</strong> ' + emp.id + '</p>' +
         '<p><strong>Department:</strong> ' + (emp.dept || 'N/A') + '</p>' +
@@ -706,9 +702,9 @@ function openEmployeeChallanModal(empId) {
     const modal = document.getElementById('employeeChallanModal') || document.getElementById('printModal');
     const titleEl = document.getElementById('employee-challan-title');
     const bodyEl = document.getElementById('employee-challan-body') || document.getElementById('print-modal-body');
-    
+
     if (titleEl) titleEl.innerText = "IT Asset Handover Challan - " + emp.name + " (" + emp.id + ")";
-    
+
     let assignedAssetsList = '<p style="color:var(--text-muted);">No assets currently assigned.</p>';
     if (emp.assigned && emp.assigned.length > 0) {
         assignedAssetsList = '<ul style="margin-left: 20px; margin-top: 5px;">';
@@ -723,7 +719,7 @@ function openEmployeeChallanModal(empId) {
     }
 
     if (bodyEl) {
-        bodyEl.innerHTML = 
+        bodyEl.innerHTML =
             '<div style="border: 2px solid var(--border-color); padding: 20px; border-radius: 8px; background: #FFF;">' +
                 '<h4 style="text-align: center; color: var(--primary); margin-bottom: 15px; font-size: 16px;">ARGOS WATCH - IT HANDOVER CHALLAN</h4>' +
                 '<p><strong>Date:</strong> ' + new Date().toLocaleDateString() + '</p>' +
@@ -734,11 +730,6 @@ function openEmployeeChallanModal(empId) {
                 '<hr style="margin: 15px 0; border: 0; border-top: 1px solid var(--border-color);">' +
                 '<p style="font-weight: 600; margin-bottom: 8px;">Assigned IT Assets:</p>' +
                 assignedAssetsList +
-                '<div style="margin-top: 20px;">' +
-                    '<p style="font-weight: 600; margin-bottom: 5px; font-size: 12px;">Receiver Signature:</p>' +
-                    '<canvas id="sigCanvas" width="300" height="100" style="border: 1px dashed #94A3B8; background: #F8FAFC; border-radius: 4px; cursor: crosshair;"></canvas>' +
-                    '<br><button type="button" class="btn" style="background:#64748B; font-size:10px; padding:2px 6px; margin-top:4px;" onclick="clearSignature()">Clear Sign</button>' +
-                '</div>' +
                 '<div style="margin-top: 20px; display: flex; gap: 10px; justify-content: flex-end;">' +
                     '<button class="btn" style="background:#0D9488; font-size:11px;" onclick="sendChallanEmail(\'' + emp.id + '\')">Send via Email</button>' +
                     '<button class="btn" style="background:#2563EB; font-size:11px;" onclick="window.print()">Print Challan</button>' +
@@ -748,52 +739,119 @@ function openEmployeeChallanModal(empId) {
     }
     if (modal) {
         modal.style.display = 'flex';
-        setTimeout(initSignaturePad, 100);
     }
 }
+
+function getAssignedAssetsForEmployee(emp) {
+    const empId = String(emp?.id || '').trim();
+    const empName = String(emp?.name || '').trim().toLowerCase();
+
+    if (typeof assets !== 'undefined' && Array.isArray(assets) && assets.length > 0) {
+        const matched = assets.filter(a => {
+            const assignedVal = String(
+                a.assigned_to ?? a.assignedTo ?? a.employee_id ?? a.emp_id ?? ''
+            ).trim();
+            return (
+                (empId && assignedVal.toLowerCase() === empId.toLowerCase()) ||
+                (empName && assignedVal.toLowerCase() === empName)
+            );
+        });
+        if (matched.length > 0) return matched;
+    }
+
+    if (Array.isArray(emp?.assigned) && emp.assigned.length > 0) {
+        return emp.assigned.map(item =>
+            typeof item === 'string'
+                ? { serial_tag: item, model_number: item, category: 'Assigned Asset' }
+                : item
+        );
+    }
+
+    return [];
+}
+
 function sendChallanEmail(empId) {
-    const emp = employees.find(e => e.id === empId);
-    if (!emp || !emp.email) { alert("Employee email not found!"); return; }
-    const subject = encodeURIComponent("IT Asset Handover Challan - Argos Watch");
-    const body = encodeURIComponent("Dear " + emp.name + ",\n\nHere are your assigned IT asset details from Argos Watch IT Department.\n\nRegards,\nIT Team");
-    window.location.href = "mailto:" + emp.email + "?subject=" + subject + "&body=" + body;
-}
+    const targetId = String(empId ?? "").trim().toLowerCase();
+    const emp = Array.isArray(employees)
+        ? employees.find(e => String(e?.id ?? "").trim().toLowerCase() === targetId)
+        : null;
 
-let sigCanvas, sigCtx, isDrawing = false;
-function initSignaturePad() {
-    sigCanvas = document.getElementById('sigCanvas');
-    if (!sigCanvas) return;
-    sigCtx = sigCanvas.getContext('2d');
-    sigCtx.strokeStyle = '#000';
-    sigCtx.lineWidth = 2;
-
-    sigCanvas.onmousedown = startDrawing;
-    sigCanvas.onmousemove = draw;
-    sigCanvas.onmouseup = stopDrawing;
-    sigCanvas.onmouseleave = stopDrawing;
-
-    sigCanvas.ontouchstart = (e) => { startDrawing(e.touches[0]); e.preventDefault(); };
-    sigCanvas.ontouchmove = (e) => { draw(e.touches[0]); e.preventDefault(); };
-    sigCanvas.ontouchend = stopDrawing;
-}
-function startDrawing(e) {
-    isDrawing = true;
-    const rect = sigCanvas.getBoundingClientRect();
-    sigCtx.beginPath();
-    sigCtx.moveTo(e.clientX - rect.left, e.clientY - rect.top);
-}
-function draw(e) {
-    if (!isDrawing) return;
-    const rect = sigCanvas.getBoundingClientRect();
-    sigCtx.lineTo(e.clientX - rect.left, e.clientY - rect.top);
-    sigCtx.stroke();
-}
-function stopDrawing() { isDrawing = false; }
-function clearSignature() {
-    if (sigCtx && sigCanvas) {
-        sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+    if (!emp || !emp.email) {
+        if (typeof showCenterAlert === "function") {
+            showCenterAlert("Employee email not found!");
+        } else {
+            alert("Employee email not found!");
+        }
+        return;
     }
-}
+
+    const empName = String(emp.name || "").trim();
+    const empNameLower = empName.toLowerCase();
+    const empIdClean = String(emp.id || "").trim().toLowerCase();
+
+    let assignedList = [];
+    if (typeof assets !== "undefined" && Array.isArray(assets) && assets.length > 0) {
+        assignedList = assets.filter(a => {
+            const assignedVal = String(
+                a?.assigned_to ?? a?.assignedTo ?? a?.employee_id ?? a?.emp_id ?? ""
+            ).trim().toLowerCase();
+
+            return (
+                (empIdClean && assignedVal === empIdClean) ||
+                (empNameLower && assignedVal === empNameLower)
+            );
+        });
+    }
+
+    if (assignedList.length === 0 && Array.isArray(emp.assigned) && emp.assigned.length > 0) {
+        assignedList = emp.assigned.map(item =>
+            typeof item === "string"
+                ? { serial_tag: item, model_number: item, category: "Assigned Asset" }
+                : item
+        );
+    }
+
+    const todayStr = new Date().toLocaleDateString("en-GB");
+    const deptName = emp.dept || emp.department || "N/A";
+
+    const assetLines = assignedList.length > 0
+        ? assignedList.map((a, index) => {
+            const serial = a?.serial_tag ?? a?.serialTag ?? a?.serial ?? "N/A";
+            const model = a?.model_number ?? a?.modelNumber ?? a?.model ?? a?.name ?? "N/A";
+            const category = a?.category ?? "N/A";
+            return `${index + 1}. ${model} | Serial/Tag: ${serial} | Category: ${category}`;
+        }).join("\n")
+        : "No assets currently assigned.";
+
+    const subject = encodeURIComponent(`IT Asset Handover Challan (${emp.id}) - Argos Watch`);
+    const bodyText = [
+        `Dear ${emp.name},`,
+        ``,
+        `Here is your ARGOS WATCH - IT HANDOVER CHALLAN summary:`,
+        ``,
+        `Date: ${todayStr}`,
+        `Employee Name: ${emp.name}`,
+        `Employee ID: ${emp.id}`,
+        `Department: ${deptName}`,
+        `Email: ${emp.email}`,
+        ``,
+        `Assigned IT Assets:`,
+        `${assetLines}`,
+        ``,
+        `Regards,`,
+        `IT Team - Argos Watch`
+    ].join("\n");
+
+    const encodedBody = encodeURIComponent(bodyText);
+    const mailtoUrl = `mailto:${encodeURIComponent(emp.email)}?subject=${subject}&body=${encodedBody}`;
+
+    const mailLink = document.createElement("a");
+    mailLink.href = mailtoUrl;
+    mailLink.style.display = "none";
+    document.body.appendChild(mailLink);
+    mailLink.click();
+    document.body.removeChild(mailLink);
+} 
 
 async function assignAsset(e) {
     if (e) e.preventDefault();
@@ -807,7 +865,7 @@ async function assignAsset(e) {
     if (!asset || asset.status !== 'In Stock') { alert("Invalid or unavailable asset!"); return; }
     if (!emp) { alert("Invalid employee ID!"); return; }
 
-    asset.status = 'Assigned'; 
+    asset.status = 'Assigned';
     asset.assignedTo = emp.id;
     if (!emp.assigned.includes(asset.serial)) emp.assigned.push(asset.serial);
 
@@ -819,7 +877,6 @@ async function assignAsset(e) {
     auditLogs.push(newLog);
     await db.from('audit_logs').insert([newLog]);
 
-    // 👇 Agar yeh assignment kisi pending Asset Request ke against ho raha hai, toh ab use Fulfilled karein 👇
     if (typeof currentProcessingRequestId !== 'undefined' && currentProcessingRequestId !== null) {
         const reqToUpdate = assetRequests.find(r => r.id === currentProcessingRequestId || assetRequests.indexOf(r) === currentProcessingRequestId);
         if (reqToUpdate) {
@@ -828,16 +885,15 @@ async function assignAsset(e) {
                 await db.from('asset_requests').update({ status: 'Fulfilled' }).eq('id', reqToUpdate.id);
             }
         }
-        currentProcessingRequestId = null; // Tracking reset karna
-        
+        currentProcessingRequestId = null;
+
         if (typeof renderRequestsBadge === 'function') {
             renderRequestsBadge();
         }
     }
-    // 👆 Yahan tak naya update hai 👆
 
-    saveData(); 
-    refreshAllData(); 
+    saveData();
+    refreshAllData();
     alert("Asset successfully assigned!");
 }
 
@@ -885,21 +941,22 @@ async function transferAsset(e) {
         await db.from('employees').update({ assigned: newEmp.assigned }).eq('id', newEmp.id);
     }
 
+    asset.status = 'Assigned';
     asset.assignedTo = newEmp.id;
-    await db.from('assets').update({ assigned_to: newEmp.id }).eq('serial_tag', asset.serial);
+    await db.from('assets').update({ status: 'Assigned', assigned_to: newEmp.id }).eq('serial_tag', asset.serial);
 
     const logDetails = `Asset ${asset.serial} transferred from ${oldEmpName} to ${newEmp.name} (${newEmp.id}) | Reason: ${reason}`;
-    const newLog = { 
-        timestamp: new Date().toLocaleString(), 
-        action: 'Asset Transferred', 
-        details: logDetails, 
-        user: sessionStorage.getItem('argos_logged_user') || 'Admin' 
+    const newLog = {
+        timestamp: new Date().toLocaleString(),
+        action: 'Asset Transferred',
+        details: logDetails,
+        user: sessionStorage.getItem('argos_logged_user') || 'Admin'
     };
     auditLogs.push(newLog);
     await db.from('audit_logs').insert([newLog]);
 
-    saveData(); 
-    refreshAllData(); 
+    saveData();
+    refreshAllData();
 
     document.getElementById('search-old-employee').value = '';
     document.getElementById('selected-old-emp-id').value = '';
@@ -938,13 +995,13 @@ function openSelectAssetPopup() {
     const listDiv = document.getElementById('popup-asset-list');
     if (!listDiv) return;
     listDiv.innerHTML = '';
-    
+
     assets.filter(a => a.status === 'In Stock').forEach(a => {
         let item = document.createElement('div');
         item.style.cssText = "padding: 8px 12px; background: #F8FAFC; border: 1px solid var(--border-color); border-radius: 6px; cursor: pointer; margin-bottom: 5px;";
         const serialNum = a.serial_tag || a.serial || '';
         item.innerHTML = '<strong>' + serialNum + '</strong> (' + (a.category || '') + ')';
-        
+
         item.onclick = function() {
             const targetInput = document.getElementById('modal-assign-search') || document.querySelector('input[placeholder*="asset"]');
             if (targetInput) {
@@ -966,18 +1023,18 @@ function openSelectEmployeePopup() {
     const listDiv = document.getElementById('popup-employee-list');
     if (!listDiv) return;
     listDiv.innerHTML = '';
-    
+
     if (employees.length > 0) {
         employees.forEach(emp => {
             let item = document.createElement('div');
             item.style.cssText = "padding: 10px 14px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 6px; cursor: pointer; margin-bottom: 6px; font-size: 14px;";
             item.innerHTML = '<strong>' + emp.name + '</strong> (ID: ' + emp.id + ')';
-            
+
             item.onclick = function() {
                 const transferInput = document.getElementById('transfer-emp-select');
                 const assignInput = document.getElementById('modal-assign-emp-search');
                 const selectedText = emp.name + ' (ID: ' + emp.id + ')';
-                
+
                 if (transferInput && document.getElementById('tab-transfer') && document.getElementById('tab-transfer').style.display !== 'none') {
                     transferInput.value = selectedText;
                 } else if (assignInput) {
@@ -990,7 +1047,7 @@ function openSelectEmployeePopup() {
     } else {
         listDiv.innerHTML = '<div style="padding: 10px; color: #64748B;">No employees found.</div>';
     }
-    
+
     const modal = document.getElementById('selectEmployeeModal');
     if (modal) modal.style.display = 'flex';
 }
@@ -998,49 +1055,41 @@ function openSelectEmployeePopup() {
 function closeSelectEmployeePopup() {
     const modal = document.getElementById('selectEmployeeModal');
     if (modal) modal.style.display = 'none';
-}
+} 
 
 function renderRequestsTable() {
     const tbody = document.getElementById('requests-table-body');
     if (!tbody) return;
     tbody.innerHTML = '';
-    
-    if (!assetRequests || assetRequests.length === 0) { 
-        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">No requests pending.</td></tr>'; 
-        return; 
+
+    if (!assetRequests || assetRequests.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">No requests pending.</td></tr>';
+        return;
     }
-    
+
     assetRequests.slice().reverse().forEach((r, idx) => {
         let statusBadge = r.status === 'Pending' ? '<span class="badge badge-alert">Pending</span>' : '<span class="badge badge-stock">Fulfilled</span>';
         let actionBtn = r.status === 'Pending' ? '<button class="btn" style="background:#0D9488; padding:4px 10px; font-size:11px;" onclick="fulfillRequest(' + idx + ')">Approve</button>' : 'Done';
-        
+
         tbody.innerHTML += '<tr><td><small>' + (r.date || '') + '</small></td><td><strong>' + (r.empName || r.emp_name || '') + '</strong></td><td>' + (r.details || '') + '</td><td>' + statusBadge + '</td><td>' + actionBtn + '</td></tr>';
     });
 }
 
-// Global variable ya tracking ke liye upar declare kar dein
-let currentProcessingRequestId = null; 
+let currentProcessingRequestId = null;
 
 async function fulfillRequest(index) {
-    // Reverse array ka index handle karne ke liye sahi index nikalna
     const actualIdx = assetRequests.length - 1 - index;
     const req = assetRequests[actualIdx];
 
     if (!req) return;
 
-    // 1. ABHI STATUS UPDATE NAHI KARENGE 
-    // Sirf is request ki ID/index ko track kar lenge taaki jab asset assign ho tabhi status change ho.
     currentProcessingRequestId = req.id || actualIdx;
-
-    // 2. Assign tab par switch karna
     switchTab('assign');
 
-    // 3. Employee aur Reason ko automatically pre-fill karna
     setTimeout(() => {
         const empInput = document.getElementById('modal-assign-emp-search');
         const reasonInput = document.getElementById('modal-assign-reason');
 
-        // Employee name aur ID format match karna
         if (empInput && req.empName) {
             const matchedEmp = employees.find(e => e.id === req.empId || e.name.toLowerCase() === req.empName.toLowerCase());
             if (matchedEmp) {
@@ -1050,7 +1099,6 @@ async function fulfillRequest(index) {
             }
         }
 
-        // Reason mein details set karna
         if (reasonInput) {
             let detailsText = req.details ? req.details.toUpperCase() : 'APPROVED';
             reasonInput.value = detailsText + ' - APPROVED';
@@ -1162,7 +1210,7 @@ async function changeAdminPassword(e) {
     console.error("Unexpected error updating password:", err);
     alert("Something went wrong while updating password.");
   }
-}
+}  
 
 async function addAccessEmail(e) {
   if (e) e.preventDefault();
@@ -1327,9 +1375,9 @@ function saveData() {
 
 // --- PART 7: Asset Modal, Auto Serial & Supabase Insert ---
 
-function openAssetModal() { 
-    document.getElementById('assetModal').style.display = 'flex'; 
-    generateAutoSerial(); 
+function openAssetModal() {
+    document.getElementById('assetModal').style.display = 'flex';
+    generateAutoSerial();
     toggleAssetSpecFields();
 }
 function closeAssetModal() { document.getElementById('assetModal').style.display = 'none'; }
@@ -1354,33 +1402,81 @@ function checkNewCategory(selectEl) {
 
 function generateAutoSerial() {
     const categorySelect = document.getElementById('modal-asset-category');
-    if (!categorySelect) return;
+    const serialInput = document.getElementById('modal-asset-serial');
+    if (!categorySelect || !serialInput) return;
+
     const category = categorySelect.value;
-    
-    let prefix = 'ARG-';
-    let catUpper = category.toUpperCase();
-    if (catUpper.includes('LAPTOP')) prefix = 'ARG-LAP-';
-    else if (catUpper.includes('MONITOR')) prefix = 'ARG-MON-';
-    else if (catUpper.includes('KEYBOARD')) prefix = 'ARG-KEY-';
-    else if (catUpper.includes('MOUSE')) prefix = 'ARG-MSE-';
-    else if (catUpper.includes('PC') || catUpper.includes('DESKTOP')) prefix = 'ARG-PC-';
-    else if (catUpper.includes('PRINTER')) prefix = 'ARG-PRN-';
-    else {
-        prefix = 'ARG-' + catUpper.substring(0, 3) + '-';
+    if (!category || category === 'OTHER_NEW') {
+        serialInput.value = '';
+        return;
     }
 
+    const compCode = 'ARG';
+
+    const clean = String(category).trim().toLowerCase();
+    const catMap = {
+        'laptop': 'LAP',
+        'monitor': 'MON',
+        'pc': 'PC',
+        'pc (cpu)': 'PC',
+        'cpu': 'PC',
+        'desktop pc': 'PC',
+        'desktop': 'PC',
+        'keyboard': 'KEY',
+        'mouse': 'MSE',
+        'headphone': 'HDP',
+        'hdmi cable': 'HDMI',
+        'hdmi': 'HDMI',
+        'power adapter': 'PWA',
+        'adapter': 'PWA',
+        'mouse pad': 'MSP',
+        'desktop mat': 'DKM',
+        'power cable': 'PWC',
+        'telephone': 'TEL',
+        'mobile': 'MOB',
+        'wifi dongle': 'WFD',
+        'wi-fi dongle': 'WFD',
+        'extension bord': 'EXB',
+        'extension board': 'EXB',
+        'printer': 'PRT',
+        'usb hub': 'USBH'
+    };
+
+    let catCode = catMap[clean];
+    if (!catCode) {
+        const catUpper = String(category).toUpperCase().replace(/[^A-Z0-9]/g, '');
+        catCode = catUpper.substring(0, 3) || 'AST';
+    }
+
+    const prefix = `${compCode}-${catCode}-`;
+
     let maxNum = 0;
-    assets.forEach(a => { if (a.serial && a.serial.startsWith(prefix)) { let numPart = parseInt(a.serial.replace(prefix, '')); if (!isNaN(numPart) && numPart > maxNum) maxNum = numPart; } });
-    document.getElementById('modal-asset-serial').value = prefix + String(maxNum + 1).padStart(3, '0');
-}
+    if (typeof assets !== 'undefined' && Array.isArray(assets)) {
+        assets.forEach(a => {
+            const s = String(a?.serial ?? a?.serial_tag ?? '').trim().toUpperCase();
+            if (s.startsWith(prefix)) {
+                const numPart = parseInt(s.replace(prefix, ''), 10);
+                if (!isNaN(numPart) && numPart > maxNum) {
+                    maxNum = numPart;
+                }
+            }
+        });
+    }
+
+    serialInput.value = prefix + String(maxNum + 1).padStart(3, '0');
+}  
 
 async function addAssetFromModal(e) {
     if (e) e.preventDefault();
+    const company = 'ARGOS';
+    const targetTable = 'assets';
+    const auditTable = 'audit_logs';
+
     const category = document.getElementById('modal-asset-category').value;
     const serial = document.getElementById('modal-asset-serial').value.trim();
     const status = document.getElementById('modal-asset-status').value;
     const date = document.getElementById('modal-asset-date').value;
-    const warrantyDate = document.getElementById('modal-asset-warranty') ? document.getElementById('modal-asset-warranty').value : ''; 
+    const warrantyDate = document.getElementById('modal-asset-warranty') ? document.getElementById('modal-asset-warranty').value : '';
     const vendor = document.getElementById('modal-asset-vendor').value.trim();
     const model = document.getElementById('modal-asset-model').value.trim();
     const ram = document.getElementById('modal-asset-ram') ? document.getElementById('modal-asset-ram').value.trim() : '';
@@ -1388,21 +1484,50 @@ async function addAssetFromModal(e) {
     const graphics = document.getElementById('modal-asset-graphics') ? document.getElementById('modal-asset-graphics').value.trim() : '';
     const cost = document.getElementById('modal-asset-cost').value;
     const invoiceNo = document.getElementById('modal-asset-invoice-no').value.trim();
-    
+
+    if (!serial) {
+        alert("Serial number is required!");
+        return;
+    }
+
     const pdfInput = document.getElementById('modal-asset-invoice-pdf');
     let invoicePdfName = '';
     if (pdfInput && pdfInput.files && pdfInput.files[0]) {
         invoicePdfName = pdfInput.files[0].name;
     }
 
-    if (assets.some(a => a.serial === serial)) { alert("Serial already exists!"); return; }
-    
-    const newAsset = { 
-        serial, category, status, assignedTo: '', date, warrantyDate, vendor, model, 
-        ram, processor, graphics, cost: Number(cost), invoiceNo, invoicePdf: invoicePdfName, maintenanceLogs: [] 
+    const serialUpper = serial.toUpperCase();
+    const isDuplicate = Array.isArray(assets) && assets.some(a => {
+        const existingSerial = String(a?.serial ?? a?.serial_tag ?? '').trim().toUpperCase();
+        return existingSerial === serialUpper;
+    });
+    if (isDuplicate) {
+        alert("Serial already exists!");
+        return;
+    }
+
+    const newAsset = {
+        company,
+        serial,
+        serial_tag: serial,
+        category,
+        status,
+        assignedTo: '',
+        date,
+        warrantyDate,
+        vendor,
+        model,
+        ram,
+        processor,
+        graphics,
+        cost: Number(cost) || 0,
+        invoiceNo,
+        invoicePdf: invoicePdfName,
+        maintenanceLogs: []
     };
 
     const dbAssetPayload = {
+        company: company,
         serial_tag: serial,
         category: category,
         status: status,
@@ -1419,10 +1544,10 @@ async function addAssetFromModal(e) {
         maintenance_logs: []
     };
 
-    const { error: assetError } = await db.from('assets').insert([dbAssetPayload]);
+    const { error: assetError } = await db.from(targetTable).insert([dbAssetPayload]);
     if (assetError) {
-        console.error("Supabase Asset Insert Error:", assetError);
-        alert("Database Error (Asset): " + assetError.message);
+        console.error("Supabase Insert Error:", assetError);
+        alert("Database Error: " + assetError.message);
         return;
     }
 
@@ -1436,26 +1561,22 @@ async function addAssetFromModal(e) {
         user: sessionStorage.getItem('argos_logged_user') || 'Admin'
     };
 
-    await db.from('audit_logs').insert([newLog]);
+    await db.from(auditTable).insert([newLog]);
     auditLogs.push(newLog);
 
-    closeAssetModal(); 
-    refreshAllData();
+    closeAssetModal();
+    await refreshAllData();
     alert("Asset added successfully!");
 }
-
-// --- PART 8: Employee Modal, Supabase Insert & Service Modal ---
-
-function openEmployeeModal() { document.getElementById('employeeModal').style.display = 'flex'; }
-function closeEmployeeModal() { document.getElementById('employeeModal').style.display = 'none'; }
 
 async function addEmployeeFromModal(e) {
     if (e) e.preventDefault();
     const id = document.getElementById('modal-emp-id').value.trim();
     const name = document.getElementById('modal-emp-name').value.trim();
     const email = document.getElementById('modal-emp-email').value.trim();
-    const dept = document.getElementById('modal-emp-dept').value.trim();
-    
+    const dept = getModalDepartmentValue();
+    if (!dept) return;
+
     if (employees.some(em => em.id === id)) { alert("ID exists!"); return; }
 
     const newEmp = { id, name, email, dept, assigned: [] };
@@ -1488,8 +1609,8 @@ async function addEmployeeFromModal(e) {
     await db.from('audit_logs').insert([newLog]);
     auditLogs.push(newLog);
 
-    closeEmployeeModal(); 
-    refreshAllData();
+    closeEmployeeModal();
+    await refreshAllData();
     alert("Employee added successfully!");
 }
 
@@ -1503,7 +1624,7 @@ function handleSaveService(e) {
     const tasks = document.getElementById('service-tasks').value;
     serviceLogs.unshift({ serial, date: new Date().toISOString().split('T')[0], tech, tasks, status: 'Completed' });
     assignmentHistory.push({ type: 'PC Service', details: 'Maintenance performed on ' + serial + ' by ' + tech, date: new Date().toLocaleString() });
-    saveData(); refreshAllData(); closeServiceModal(); 
+    saveData(); refreshAllData(); closeServiceModal();
     document.getElementById('serviceModal').querySelector('form').reset();
 }
 
@@ -1564,7 +1685,6 @@ async function submitAssetRequest(event) {
     renderAuditLogsTable();
   }
 
-  // Form reset aur modal band karein
   if (event && event.target) {
     event.target.reset();
   }
@@ -1572,7 +1692,6 @@ async function submitAssetRequest(event) {
     closeRequestModal();
   }
 
-  // List aur badge refresh karein
   if (typeof fetchRequestsFromSupabase === "function") {
     await fetchRequestsFromSupabase();
   } else if (typeof fetchAssetRequests === "function") {
@@ -1710,29 +1829,28 @@ function exportAssetsCSV() {
   link.click();
   document.body.removeChild(link);
   URL.revokeObjectURL(url);
-}
+}  
 
 // --- PART 9: Deletion Logic, Global Refresh, Warranty Alerts & Bulk CSV Import ---
 
-async function deleteAsset(serial) { 
-    if (confirm("Delete " + serial + "?")) { 
-        assets = assets.filter(a => a.serial !== serial); 
+async function deleteAsset(serial) {
+    if (confirm("Delete " + serial + "?")) {
+        assets = assets.filter(a => a.serial !== serial);
         await db.from('assets').delete().eq('serial_tag', serial);
-        
-        const newLog = { type: 'Asset Deleted', details: 'Asset ' + serial + ' removed from inventory', date: new Date().toLocaleString() };
+        const newLog = { type: 'Asset Deleted', details: 'Asset ' + serial + ' removed from inventory' };
         assignmentHistory.push(newLog);
-        saveData(); 
-        refreshAllData(); 
-    } 
+        saveData();
+        await refreshAllData();
+    }
 }
 
-async function deleteEmployee(empId) { 
-    if (confirm("Delete employee " + empId + "?")) { 
-        employees = employees.filter(e => e.id !== empId); 
+async function deleteEmployee(empId) {
+    if (confirm("Delete employee " + empId + "?")) {
+        employees = employees.filter(e => e.id !== empId);
         await db.from('employees').delete().eq('id', empId);
-        saveData(); 
-        refreshAllData(); 
-    } 
+        saveData();
+        await refreshAllData();
+    }
 }
 
 function toggleAssetSpecFields() {
@@ -1741,11 +1859,11 @@ function toggleAssetSpecFields() {
     const cat = categorySelect.value.toUpperCase();
     const specFields = document.getElementById('pc-spec-fields');
     if (!specFields) return;
-    
-    if (cat.includes('LAPTOP') || cat.includes('PC') || cat.includes('DESKTOP')) { 
-        specFields.style.display = 'block'; 
-    } else { 
-        specFields.style.display = 'none'; 
+
+    if (cat.includes('LAPTOP') || cat.includes('PC') || cat.includes('DESKTOP')) {
+        specFields.style.display = 'block';
+    } else {
+        specFields.style.display = 'none';
     }
 }
 
@@ -1763,7 +1881,7 @@ async function refreshAllData() {
     const assignedEl = document.getElementById('stat-assigned');
     const stockEl = document.getElementById('stat-stock');
     const empCountEl = document.getElementById('stat-employees');
-    
+
     if (totalEl) totalEl.innerText = assets.length;
     if (assignedEl) assignedEl.innerText = assets.filter(a => a.status === 'Assigned').length;
     if (stockEl) stockEl.innerText = assets.filter(a => a.status === 'In Stock').length;
@@ -1842,7 +1960,7 @@ function processCSVImport() {
         try {
             const text = e.target.result;
             const lines = text.split(/\r\n|\n/).map(row => row.trim()).filter(row => row.length > 0);
-            
+
             if (lines.length < 2) {
                 alert("CSV file is empty or missing headers!");
                 return;
@@ -1898,7 +2016,7 @@ function processCSVImport() {
     };
 
     reader.readAsText(file);
-}
+} 
 
 // --- PART 10: Maintenance, Consumables & Asset History ---
 
@@ -1909,7 +2027,7 @@ function openMaintenanceModal(serial) {
     const modal = document.getElementById('maintenanceModal');
     const infoEl = document.getElementById('maintAssetInfo');
     if (modal) modal.style.display = 'flex';
-    
+
     let asset = assets.find(a => a.serial === serial);
     if (asset) {
         if (!asset.maintenanceLogs) asset.maintenanceLogs = [];
@@ -2082,19 +2200,19 @@ function openAssetHistory(serial) {
     const modal = document.getElementById('assetHistoryModal');
     const title = document.getElementById('history-modal-title');
     const content = document.getElementById('history-modal-content');
-    
+
     if (!modal) return;
-    
+
     let asset = assets.find(a => a.serial === serial);
     if (title) {
         let catStr = asset ? " (" + asset.category + ")" : "";
         title.innerText = "Asset History: " + serial + catStr;
     }
-    
+
     let logs = auditLogs.filter(function(h) {
         return h.details && h.details.includes(serial);
     });
-    
+
     if (!content) return;
 
     if (logs.length === 0) {
@@ -2102,7 +2220,7 @@ function openAssetHistory(serial) {
     } else {
         let html = '<table style="width: 100%; border-collapse: collapse; font-size: 13px;">';
         html += '<tr style="background: #F1F5F9; text-align: left;"><th style="padding: 8px;">Date</th><th style="padding: 8px;">Action</th><th style="padding: 8px;">Details</th></tr>';
-        
+
         logs.forEach(function(h) {
             let d = h.timestamp || h.date || 'N/A';
             let act = h.action || h.type || 'Log';
@@ -2120,8 +2238,7 @@ function closeAssetHistoryModal() {
     if (modal) modal.style.display = 'none';
 }
 
-// --- CENTRALIZED & CENTERED NOTIFICATION/ALERT HELPER ---
-function showCenterAlert(message) {
+function showCenterAlert(message, confirmLabel = null, onConfirm = null) {
     const existing = document.getElementById('custom-center-alert');
     if (existing) existing.remove();
 
@@ -2131,14 +2248,37 @@ function showCenterAlert(message) {
         position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
         background: #ffffff; padding: 24px 32px; border-radius: 12px;
         box-shadow: 0 10px 30px rgba(0,0,0,0.25); z-index: 99999;
-        text-align: center; border: 1px solid #e2e8f0; min-width: 300px;
+        text-align: center; border: 1px solid #e2e8f0; min-width: 320px; max-width: 440px;
     `;
+
+    const actionButtonsHtml = confirmLabel
+        ? `
+            <div style="display:flex; gap:10px; justify-content:center; margin-top:4px;">
+                <button type="button" onclick="document.getElementById('custom-center-alert').remove()" style="background:#64748b; color:#fff; border:none; padding:8px 16px; border-radius:6px; cursor:pointer; font-size:13px;">Cancel</button>
+                <button type="button" id="center-alert-confirm-btn" style="background:#0d9488; color:#fff; border:none; padding:8px 16px; border-radius:6px; cursor:pointer; font-size:13px;">${confirmLabel}</button>
+            </div>
+          `
+        : `
+            <button type="button" onclick="document.getElementById('custom-center-alert').remove()" style="background:#0f172a; color:#fff; border:none; padding:8px 18px; border-radius:6px; cursor:pointer; font-size:13px;">OK</button>
+          `;
+
     alertBox.innerHTML = `
-        <p style="font-size: 15px; font-weight: 600; color: #1e293b; margin-bottom: 16px;">${message}</p>
-        <button onclick="document.getElementById('custom-center-alert').remove()" style="background: #2563eb; color: #fff; border: none; padding: 8px 20px; border-radius: 6px; cursor: pointer; font-weight: 600;">OK</button>
+        <p style="font-size: 15px; font-weight: 600; color: #1e293b; margin-bottom: 16px; line-height: 1.5;">${message}</p>
+        ${actionButtonsHtml}
     `;
+
     document.body.appendChild(alertBox);
-}
+
+    if (confirmLabel && typeof onConfirm === 'function') {
+        const confirmBtn = document.getElementById('center-alert-confirm-btn');
+        if (confirmBtn) {
+            confirmBtn.onclick = () => {
+                alertBox.remove();
+                onConfirm();
+            };
+        }
+    }
+} 
 
 // --- CUSTOM SEARCHABLE DROPDOWN LOGIC ---
 function openEmpDropdown(type) {
@@ -2167,15 +2307,15 @@ function filterEmpDropdown(type) {
             const name = emp.name || '';
             const id = emp.id || '';
             const dept = emp.dept || '';
-            
+
             const item = document.createElement('div');
             item.style.cssText = 'padding: 10px 14px; cursor: pointer; font-size: 13.5px; border-bottom: 1px solid #f1f5f9; transition: background 0.15s;';
             item.innerHTML = `<strong>${name}</strong> <span style="color: #64748b; font-size: 12px;">(${id}${dept ? ' - ' + dept : ''})</span>`;
-            
+
             item.onmouseover = () => item.style.background = '#f1f5f9';
             item.onmouseout = () => item.style.background = '#ffffff';
             item.onclick = () => selectEmpFromDropdown(type, id, name);
-            
+
             listDiv.appendChild(item);
         });
     }
@@ -2222,7 +2362,7 @@ function loadAssetsForSelectedOldEmployee(empId) {
         const serial = ast.serial;
         const category = ast.category || 'Asset';
         const model = ast.model || '';
-        
+
         const opt = document.createElement('option');
         opt.value = serial;
         opt.textContent = `${serial} - ${category} (${model})`;
@@ -2267,15 +2407,15 @@ function filterReturnEmpDropdown() {
             const name = emp.name || '';
             const id = emp.id || '';
             const dept = emp.dept || '';
-            
+
             const item = document.createElement('div');
             item.style.cssText = 'padding: 10px 14px; cursor: pointer; font-size: 13.5px; border-bottom: 1px solid #f1f5f9; transition: background 0.15s;';
             item.innerHTML = `<strong>${name}</strong> <span style="color: #64748b; font-size: 12px;">(${id}${dept ? ' - ' + dept : ''})</span>`;
-            
+
             item.onmouseover = () => item.style.background = '#f1f5f9';
             item.onmouseout = () => item.style.background = '#ffffff';
             item.onclick = () => selectReturnEmployee(id, name);
-            
+
             listDiv.appendChild(item);
         });
     }
@@ -2316,7 +2456,7 @@ function loadAssetsForReturnEmployee(empId) {
     }
 
     assetDropdown.innerHTML = '<option value="">-- Select asset to return --</option>';
-    
+
     const allOpt = document.createElement('option');
     allOpt.value = 'RETURN_ALL';
     allOpt.textContent = `🚀 Return All Assets (${assignedAssets.length} Assets)`;
@@ -2328,7 +2468,7 @@ function loadAssetsForReturnEmployee(empId) {
         const serial = ast.serial;
         const category = ast.category || 'Asset';
         const model = ast.model || '';
-        
+
         const opt = document.createElement('option');
         opt.value = serial;
         opt.textContent = `${serial} - ${category} (${model})`;
@@ -2374,20 +2514,21 @@ async function returnAssetToStock(e) {
 
     if (selectedVal === 'RETURN_ALL') {
         for (const ast of empAssets) {
-            ast.assignedTo = null;
-            await db.from('assets').update({ assigned_to: null }).eq('serial_tag', ast.serial);
+            ast.assignedTo = '';
+            ast.status = 'In Stock';
+            await db.from('assets').update({ assigned_to: null, status: 'In Stock' }).eq('serial_tag', ast.serial);
         }
-        
+
         const count = empAssets.length;
         emp.assigned = [];
         await db.from('employees').update({ assigned: [] }).eq('id', emp.id);
 
         const logDetails = `All ${count} assets returned to stock from ${emp.name} (${emp.id}) | Reason: ${reason}`;
-        const newLog = { 
-            timestamp: new Date().toLocaleString(), 
-            action: 'Assets Returned (Bulk)', 
-            details: logDetails, 
-            user: sessionStorage.getItem('argos_logged_user') || 'Admin' 
+        const newLog = {
+            timestamp: new Date().toLocaleString(),
+            action: 'Assets Returned (Bulk)',
+            details: logDetails,
+            user: sessionStorage.getItem('argos_logged_user') || 'Admin'
         };
         auditLogs.push(newLog);
         await db.from('audit_logs').insert([newLog]);
@@ -2400,18 +2541,19 @@ async function returnAssetToStock(e) {
             return;
         }
 
-    emp.assigned = (emp.assigned || []).filter(s => s !== asset.serial);
+        emp.assigned = (emp.assigned || []).filter(s => s !== asset.serial);
         await db.from('employees').update({ assigned: emp.assigned }).eq('id', emp.id);
 
-        asset.assignedTo = null;
-        await db.from('assets').update({ assigned_to: null }).eq('serial_tag', asset.serial);
+        asset.assignedTo = '';
+        asset.status = 'In Stock';
+        await db.from('assets').update({ assigned_to: null, status: 'In Stock' }).eq('serial_tag', asset.serial);
 
         const logDetails = `Asset ${asset.serial} returned to stock from ${emp.name} (${emp.id}) | Reason: ${reason}`;
-        const newLog = { 
-            timestamp: new Date().toLocaleString(), 
-            action: 'Asset Returned', 
-            details: logDetails, 
-            user: sessionStorage.getItem('argos_logged_user') || 'Admin' 
+        const newLog = {
+            timestamp: new Date().toLocaleString(),
+            action: 'Asset Returned',
+            details: logDetails,
+            user: sessionStorage.getItem('argos_logged_user') || 'Admin'
         };
         auditLogs.push(newLog);
         await db.from('audit_logs').insert([newLog]);
@@ -2419,8 +2561,8 @@ async function returnAssetToStock(e) {
         showCenterAlert("Asset successfully returned to stock!");
     }
 
-    saveData(); 
-    refreshAllData(); 
+    saveData();
+    refreshAllData();
 
     document.getElementById('return-employee-search').value = '';
     document.getElementById('selected-return-emp-id').value = '';
@@ -2438,8 +2580,7 @@ function renderDashboardLogs() {
     if (!tbody) return;
 
     tbody.innerHTML = '';
-    
-    // Safety check taaki undefined hone par code crash na ho
+
     const logsArray = (typeof auditLogs !== 'undefined' && Array.isArray(auditLogs)) ? auditLogs : [];
 
     if (logsArray.length > 0) {
@@ -2447,7 +2588,7 @@ function renderDashboardLogs() {
         recent.forEach(log => {
             const tr = document.createElement('tr');
             tr.innerHTML = `
-                <td>${log.time || log.created_at || '-'}</td>
+                <td>${log.timestamp || log.time || log.created_at || '-'}</td>
                 <td><span class="badge" style="background: #EEF2FF; color: #4338CA;">${log.action || '-'}</span></td>
                 <td>${log.details || '-'}</td>
             `;
@@ -2458,3 +2599,129 @@ function renderDashboardLogs() {
     }
 }
 
+const ARGOS_DEPT_KEY = "argos_departments_list";
+const ARGOS_DEFAULT_DEPTS = [
+  "IT Support",
+  "Hardware Ops",
+  "HR & Admin",
+  "Finance",
+  "Operations",
+  "Sales",
+  "Logistics",
+  "Marketing",
+  "Engineering"
+];
+
+function getArgosDepartments() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(ARGOS_DEPT_KEY) || "[]");
+    const existingFromEmployees =
+      typeof employees !== "undefined" && Array.isArray(employees)
+        ? employees.map((e) => (e.dept || e.department || "").trim()).filter(Boolean)
+        : [];
+
+    return [...new Set([...ARGOS_DEFAULT_DEPTS, ...existingFromEmployees, ...saved])]
+      .sort((a, b) => a.localeCompare(b));
+  } catch (err) {
+    return [...ARGOS_DEFAULT_DEPTS];
+  }
+}
+
+function populateModalDepartments(selectedDept = "") {
+  const selectEl = document.getElementById("modal-emp-dept");
+  const newBox = document.getElementById("modal-new-dept-box");
+  if (!selectEl) return;
+
+  if (newBox) newBox.style.display = "none";
+
+  const depts = getArgosDepartments();
+  selectEl.innerHTML = '<option value="">-- Select Department --</option>';
+
+  depts.forEach((dept) => {
+    const opt = document.createElement("option");
+    opt.value = dept;
+    opt.textContent = dept;
+    if (selectedDept && dept.toLowerCase() === selectedDept.toLowerCase()) {
+      opt.selected = true;
+    }
+    selectEl.appendChild(opt);
+  });
+
+  const addOption = document.createElement("option");
+  addOption.value = "_ADD_NEW_DEPT_";
+  addOption.textContent = "+ Add Department";
+  selectEl.appendChild(addOption);
+}
+
+function onModalDeptChange(selectEl) {
+  const newBox = document.getElementById("modal-new-dept-box");
+  const newInput = document.getElementById("modal-new-dept-input");
+
+  if (selectEl.value === "_ADD_NEW_DEPT_") {
+    if (newBox) newBox.style.display = "flex";
+    if (newInput) {
+      newInput.value = "";
+      newInput.focus();
+    }
+  } else {
+    if (newBox) newBox.style.display = "none";
+  }
+}
+
+function saveNewModalDepartment() {
+  const newInput = document.getElementById("modal-new-dept-input");
+  const selectEl = document.getElementById("modal-emp-dept");
+  const newBox = document.getElementById("modal-new-dept-box");
+  if (!newInput || !selectEl) return;
+
+  const cleanName = newInput.value.trim().replace(/\s+/g, " ");
+  if (!cleanName) {
+    alert("Please enter a department name.");
+    newInput.focus();
+    return;
+  }
+
+  const saved = JSON.parse(localStorage.getItem(ARGOS_DEPT_KEY) || "[]");
+  const allDepts = getArgosDepartments();
+  const alreadyExists = allDepts.find((d) => d.toLowerCase() === cleanName.toLowerCase());
+
+  if (!alreadyExists) {
+    saved.push(cleanName);
+    localStorage.setItem(ARGOS_DEPT_KEY, JSON.stringify(saved));
+  }
+
+  const finalDept = alreadyExists || cleanName;
+  populateModalDepartments(finalDept);
+  if (newBox) newBox.style.display = "none";
+}
+
+function cancelNewModalDepartment() {
+  const newBox = document.getElementById("modal-new-dept-box");
+  const selectEl = document.getElementById("modal-emp-dept");
+  if (newBox) newBox.style.display = "none";
+  if (selectEl && selectEl.value === "_ADD_NEW_DEPT_") {
+    selectEl.value = "";
+  }
+}
+
+function getModalDepartmentValue() {
+  const selectEl = document.getElementById("modal-emp-dept");
+  const newInput = document.getElementById("modal-new-dept-input");
+  if (!selectEl) return "";
+
+  if (selectEl.value === "_ADD_NEW_DEPT_") {
+    const typed = newInput ? newInput.value.trim().replace(/\s+/g, " ") : "";
+    if (!typed) {
+      alert("Please select a department or enter a new department name.");
+      return "";
+    }
+    const saved = JSON.parse(localStorage.getItem(ARGOS_DEPT_KEY) || "[]");
+    if (!getArgosDepartments().some((d) => d.toLowerCase() === typed.toLowerCase())) {
+      saved.push(typed);
+      localStorage.setItem(ARGOS_DEPT_KEY, JSON.stringify(saved));
+    }
+    return typed;
+  }
+
+  return selectEl.value;
+}
