@@ -1,40 +1,52 @@
+// --- SUPABASE CLIENT SETUP (With Secure Session Storage) ---
 const db = window.mySupabase || window.supabase.createClient(
     "https://cxrywicgftlvgchbpipm.supabase.co",
-    "sb_publishable_0xKtEhrkPUGMIVZB4cSBhg_zirrliuz"
+    "sb_publishable_0xKtEhrkPUGMIVZB4cSBhg_zirrliuz",
+    {
+        auth: {
+            storage: window.sessionStorage, // Close karne par session automatically expire hoga
+            autoRefreshToken: true,
+            persistSession: true
+        }
+    }
 );
 window.mySupabase = db;
 
-// --- LOGIN-FIRST PAGE LOAD HANDLER ---
+// --- LOGIN-FIRST PAGE LOAD HANDLER (Fixed & Secured) ---
 window.onload = async function () {
-    if (typeof showLoginScreen === 'function') {
+    // 1. Sabse pehle compulsory Login Screen dikhayenge
+    showLoginScreen();
+
+    // 2. Check karenge ki kya user ne isi browser tab me active login kiya hua hai
+    const isUserLoggedIn = sessionStorage.getItem('argos_is_authenticated') === 'true';
+
+    if (!isUserLoggedIn) {
+        // Agar active login nahi hai (fresh open/new window), toh LOGIN SCREEN par hi rukenge
+        sessionStorage.removeItem('argos_logged_user');
+        sessionStorage.removeItem('argos_is_authenticated');
         showLoginScreen();
+        return;
     }
 
+    // 3. Agar isi tab me page refresh (F5) kiya gaya hai, tabhi dashboard resume hoga
     try {
         const { data: { session } } = await db.auth.getSession();
-
         if (session && session.user) {
             sessionStorage.setItem('argos_logged_user', session.user.email);
-            if (typeof showDashboardApp === 'function') {
-                showDashboardApp();
-            }
-            if (typeof refreshAllData === 'function') {
-                await refreshAllData();
-            }
+            showDashboardApp();
+            await refreshAllData();
         } else {
             sessionStorage.removeItem('argos_logged_user');
-            if (typeof showLoginScreen === 'function') {
-                showLoginScreen();
-            }
-        }
-    } catch (err) {
-        console.error("Session check error:", err);
-        sessionStorage.removeItem('argos_logged_user');
-        if (typeof showLoginScreen === 'function') {
+            sessionStorage.removeItem('argos_is_authenticated');
             showLoginScreen();
         }
+    } catch (err) {
+        console.error("Session verification error:", err);
+        sessionStorage.removeItem('argos_logged_user');
+        sessionStorage.removeItem('argos_is_authenticated');
+        showLoginScreen();
     }
-}; 
+};
 
 // --- PART 1: Initialization, State & Navigation ---
 
@@ -51,7 +63,7 @@ if (!localStorage.getItem('argos_access_emails')) localStorage.setItem('argos_ac
 let adminPassword = localStorage.getItem('argos_admin_pass') || 'admin123';
 let accessEmails = JSON.parse(localStorage.getItem('argos_access_emails')) || ['admin@argoswatch.com', 'manager@argoswatch.com'];
 
-// Supabase se Live Assets Fetch karne ka async function
+// Supabase se Live Assets Fetch karne ka function
 async function fetchAssetsFromSupabase() {
     try {
         const { data, error } = await db.from('assets').select('*');
@@ -163,6 +175,7 @@ async function fetchAuditLogsFromSupabase() {
     }
 }
 
+// --- SECURE LOGIN HANDLER ---
 async function handleCombinedLogin(e) {
     if (e) e.preventDefault();
     const emailInput = document.getElementById('login-email-input');
@@ -187,17 +200,13 @@ async function handleCombinedLogin(e) {
         return;
     }
 
-    alert("Login Successful!");
+    // Set authenticated state in session
+    sessionStorage.setItem('argos_is_authenticated', 'true');
     if (data && data.user) {
         sessionStorage.setItem('argos_logged_user', data.user.email);
     }
 
-    if (typeof showDashboardApp === 'function') {
-        showDashboardApp();
-    }
-    if (typeof refreshAllData === 'function') {
-        await refreshAllData();
-    }
+    showDashboardApp();
 }
 
 function showLoginScreen() {
@@ -220,6 +229,7 @@ async function logoutSystem() {
         console.error("Logout error:", err);
     }
     sessionStorage.removeItem('argos_logged_user');
+    sessionStorage.removeItem('argos_is_authenticated');
     showLoginScreen();
 }  
 
@@ -280,10 +290,6 @@ function switchTab(tabId, element) {
     } else {
         console.warn('Warning: Target tab content not found for id:', tabId);
     }
-
-    if (typeof refreshAllData === 'function') {
-        refreshAllData();
-    }
 }
 
 // --- PART 2: Dashboard, Charts, Breakdowns & Audit Logs ---
@@ -322,7 +328,7 @@ function renderDashboardChartsAndValuation() {
     const scrappedEl = document.getElementById('stat-scrapped');
     if (scrappedEl) scrappedEl.innerText = scrappedCount;
 
-    const palette = ['#2563EB', '#0F172A', '#1D4ED8', '#64748B', '#334155', '#0D9488', '#D97706'];
+    const palette = ['#4F46E5', '#0F172A', '#1D4ED8', '#64748B', '#334155', '#0D9488', '#D97706'];
 
     const ctxCat = document.getElementById('categoryChart');
     if (ctxCat && typeof Chart !== 'undefined') {
@@ -339,7 +345,7 @@ function renderDashboardChartsAndValuation() {
         if (statusChartInstance) statusChartInstance.destroy();
         statusChartInstance = new Chart(ctxStatus, {
             type: 'bar',
-            data: { labels: ['Assigned', 'In Stock', 'Repair', 'Damaged', 'Scrapped'], datasets: [{ label: 'Count', data: [assignedCount, stockCount, repairCount, damagedOfficeCount, scrappedCount], backgroundColor: ['#2563EB', '#0F172A', '#D97706', '#991B1B', '#334155'], borderRadius: 6 }] },
+            data: { labels: ['Assigned', 'In Stock', 'Repair', 'Damaged', 'Scrapped'], datasets: [{ label: 'Count', data: [assignedCount, stockCount, repairCount, damagedOfficeCount, scrappedCount], backgroundColor: ['#4F46E5', '#0F172A', '#D97706', '#991B1B', '#334155'], borderRadius: 6 }] },
             options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
         });
     }
@@ -448,7 +454,7 @@ function openDashboardPopup(title, filterKey, type) {
         matchedAssets.forEach(a => {
             let emp = a.assignedTo ? employees.find(e => e.id === a.assignedTo) : null;
             let holderText = emp ? emp.name + ' (' + emp.id + ')' : (a.status || 'In Stock');
-            html += '<tr><td><span onclick="openAssetHistory(\'' + a.serial + '\')" style="color: #2563EB; font-weight: 600; cursor: pointer; text-decoration: underline;">' + a.serial + '</span></td><td>' + a.category + '</td><td>' + (a.model || 'N/A') + '</td><td>' + a.status + '</td><td>' + holderText + '</td></tr>';
+            html += '<tr><td><span onclick="openAssetHistory(\'' + a.serial + '\')" style="color: #4F46E5; font-weight: 600; cursor: pointer; text-decoration: underline;">' + a.serial + '</span></td><td>' + a.category + '</td><td>' + (a.model || 'N/A') + '</td><td>' + a.status + '</td><td>' + holderText + '</td></tr>';
         });
         html += '</tbody></table>';
         contentEl.innerHTML = html;
@@ -495,7 +501,7 @@ function renderAuditLogs() {
     });
 } 
 
-// --- PART 3: Inventory, Employees, Challan Modal & QR Scanner ---
+// --- PART 3: Inventory, Filters & Details ---
 
 function filterAssetsTable() {
     const query = document.getElementById('asset-search-input') ? document.getElementById('asset-search-input').value.toLowerCase() : '';
@@ -525,7 +531,7 @@ function filterAssetsTable() {
 
         let tr = document.createElement('tr');
         tr.style.cursor = 'pointer';
-        tr.innerHTML = '<td><span onclick="openAssetHistory(\'' + a.serial + '\')" style="color: #2563EB; font-weight: 600; cursor: pointer; text-decoration: underline;">' + a.serial + '</span><br><small style="color:var(--text-muted);">' + (a.model || '') + '</small></td>' +
+        tr.innerHTML = '<td><span onclick="openAssetHistory(\'' + a.serial + '\')" style="color: #4F46E5; font-weight: 600; cursor: pointer; text-decoration: underline;">' + a.serial + '</span><br><small style="color:var(--text-muted);">' + (a.model || '') + '</small></td>' +
                        '<td>' + a.category + '</td>' +
                        '<td>Purchased: ' + a.date + '</td>' +
                        '<td>' + (a.vendor || 'N/A') + ' (' + '₹' + (a.cost || 0) + ')</td>' +
@@ -742,34 +748,6 @@ function openEmployeeChallanModal(empId) {
     }
 }
 
-function getAssignedAssetsForEmployee(emp) {
-    const empId = String(emp?.id || '').trim();
-    const empName = String(emp?.name || '').trim().toLowerCase();
-
-    if (typeof assets !== 'undefined' && Array.isArray(assets) && assets.length > 0) {
-        const matched = assets.filter(a => {
-            const assignedVal = String(
-                a.assigned_to ?? a.assignedTo ?? a.employee_id ?? a.emp_id ?? ''
-            ).trim();
-            return (
-                (empId && assignedVal.toLowerCase() === empId.toLowerCase()) ||
-                (empName && assignedVal.toLowerCase() === empName)
-            );
-        });
-        if (matched.length > 0) return matched;
-    }
-
-    if (Array.isArray(emp?.assigned) && emp.assigned.length > 0) {
-        return emp.assigned.map(item =>
-            typeof item === 'string'
-                ? { serial_tag: item, model_number: item, category: 'Assigned Asset' }
-                : item
-        );
-    }
-
-    return [];
-}
-
 function sendChallanEmail(empId) {
     const targetId = String(empId ?? "").trim().toLowerCase();
     const emp = Array.isArray(employees)
@@ -777,11 +755,7 @@ function sendChallanEmail(empId) {
         : null;
 
     if (!emp || !emp.email) {
-        if (typeof showCenterAlert === "function") {
-            showCenterAlert("Employee email not found!");
-        } else {
-            alert("Employee email not found!");
-        }
+        alert("Employee email not found!");
         return;
     }
 
@@ -801,14 +775,6 @@ function sendChallanEmail(empId) {
                 (empNameLower && assignedVal === empNameLower)
             );
         });
-    }
-
-    if (assignedList.length === 0 && Array.isArray(emp.assigned) && emp.assigned.length > 0) {
-        assignedList = emp.assigned.map(item =>
-            typeof item === "string"
-                ? { serial_tag: item, model_number: item, category: "Assigned Asset" }
-                : item
-        );
     }
 
     const todayStr = new Date().toLocaleDateString("en-GB");
@@ -886,10 +852,7 @@ async function assignAsset(e) {
             }
         }
         currentProcessingRequestId = null;
-
-        if (typeof renderRequestsBadge === 'function') {
-            renderRequestsBadge();
-        }
+        renderRequestsBadge();
     }
 
     saveData();
@@ -897,7 +860,6 @@ async function assignAsset(e) {
     alert("Asset successfully assigned!");
 }
 
-// --- TRANSFER ASSET CORE FUNCTION ---
 async function transferAsset(e) {
     if (e) e.preventDefault();
 
@@ -1108,7 +1070,7 @@ async function fulfillRequest(index) {
     alert("Request selected! Please select stock asset and click 'Assign Asset' to complete the approval.");
 }
 
-// --- PART 6: Services, Reports, Settings & Backup ---
+// --- PART 5: Services, Reports, Settings & Backup ---
 
 function renderServiceTable() {
     const tbody = document.getElementById('service-table-body');
@@ -1191,18 +1153,7 @@ async function changeAdminPassword(e) {
       auditLogs.unshift(newLog);
     }
 
-    const { error: logError } = await db
-      .from("audit_logs")
-      .insert([newLog]);
-
-    if (logError) {
-      console.error("Audit log error:", logError);
-    }
-
-    if (typeof renderAuditLogsTable === "function") {
-      renderAuditLogsTable();
-    }
-
+    await db.from("audit_logs").insert([newLog]);
     if (currPassInput) currPassInput.value = "";
     if (newPassInput) newPassInput.value = "";
     alert("Password updated!");
@@ -1260,7 +1211,6 @@ async function addAccessEmail(e) {
 function renderAccessEmailsList() {
   const container = document.getElementById("access-emails-list");
   if (!container) return;
-
   container.innerHTML = "";
 
   if (typeof accessEmails === "undefined" || !Array.isArray(accessEmails)) return;
@@ -1276,9 +1226,7 @@ function renderAccessEmailsList() {
 }
 
 async function removeAccessEmail(emailToRemove) {
-  if (!confirm(`Are you sure you want to remove ${emailToRemove} from the list?`)) {
-    return;
-  }
+  if (!confirm(`Are you sure you want to remove ${emailToRemove} from the list?`)) return;
 
   try {
     const { error } = await db
@@ -1302,28 +1250,6 @@ async function removeAccessEmail(emailToRemove) {
   } catch (err) {
     console.error("Unexpected error removing access email:", err);
     alert("Something went wrong while removing email.");
-  }
-}
-
-async function fetchAccessEmailsFromSupabase() {
-  try {
-    const { data, error } = await db
-      .from("access_emails")
-      .select("email")
-      .order("id", { ascending: true });
-
-    if (error) {
-      console.error("Error fetching access emails:", error);
-      return;
-    }
-
-    if (Array.isArray(data) && typeof accessEmails !== "undefined") {
-      accessEmails = data.map((row) => row.email);
-      localStorage.setItem("argos_access_emails", JSON.stringify(accessEmails));
-      renderAccessEmailsList();
-    }
-  } catch (err) {
-    console.error("Unexpected error fetching access emails:", err);
   }
 }
 
@@ -1373,7 +1299,7 @@ function saveData() {
     localStorage.setItem('argos_access_emails', JSON.stringify(accessEmails));
 }
 
-// --- PART 7: Asset Modal, Auto Serial & Supabase Insert ---
+// --- PART 6: Asset Modal, Auto Serial & Supabase Insert ---
 
 function openAssetModal() {
     document.getElementById('assetModal').style.display = 'flex';
@@ -1412,34 +1338,15 @@ function generateAutoSerial() {
     }
 
     const compCode = 'ARG';
-
     const clean = String(category).trim().toLowerCase();
     const catMap = {
-        'laptop': 'LAP',
-        'monitor': 'MON',
-        'pc': 'PC',
-        'pc (cpu)': 'PC',
-        'cpu': 'PC',
-        'desktop pc': 'PC',
-        'desktop': 'PC',
-        'keyboard': 'KEY',
-        'mouse': 'MSE',
-        'headphone': 'HDP',
-        'hdmi cable': 'HDMI',
-        'hdmi': 'HDMI',
-        'power adapter': 'PWA',
-        'adapter': 'PWA',
-        'mouse pad': 'MSP',
-        'desktop mat': 'DKM',
-        'power cable': 'PWC',
-        'telephone': 'TEL',
-        'mobile': 'MOB',
-        'wifi dongle': 'WFD',
-        'wi-fi dongle': 'WFD',
-        'extension bord': 'EXB',
-        'extension board': 'EXB',
-        'printer': 'PRT',
-        'usb hub': 'USBH'
+        'laptop': 'LAP', 'monitor': 'MON', 'pc': 'PC', 'pc (cpu)': 'PC',
+        'cpu': 'PC', 'desktop pc': 'PC', 'desktop': 'PC', 'keyboard': 'KEY',
+        'mouse': 'MSE', 'headphone': 'HDP', 'hdmi cable': 'HDMI', 'hdmi': 'HDMI',
+        'power adapter': 'PWA', 'adapter': 'PWA', 'mouse pad': 'MSP', 'desktop mat': 'DKM',
+        'power cable': 'PWC', 'telephone': 'TEL', 'mobile': 'MOB', 'wifi dongle': 'WFD',
+        'wi-fi dongle': 'WFD', 'extension bord': 'EXB', 'extension board': 'EXB',
+        'printer': 'PRT', 'usb hub': 'USBH'
     };
 
     let catCode = catMap[clean];
@@ -1449,7 +1356,6 @@ function generateAutoSerial() {
     }
 
     const prefix = `${compCode}-${catCode}-`;
-
     let maxNum = 0;
     if (typeof assets !== 'undefined' && Array.isArray(assets)) {
         assets.forEach(a => {
@@ -1507,41 +1413,17 @@ async function addAssetFromModal(e) {
     }
 
     const newAsset = {
-        company,
-        serial,
-        serial_tag: serial,
-        category,
-        status,
-        assignedTo: '',
-        date,
-        warrantyDate,
-        vendor,
-        model,
-        ram,
-        processor,
-        graphics,
-        cost: Number(cost) || 0,
-        invoiceNo,
-        invoicePdf: invoicePdfName,
-        maintenanceLogs: []
+        company, serial, serial_tag: serial, category, status,
+        assignedTo: '', date, warrantyDate, vendor, model,
+        ram, processor, graphics, cost: Number(cost) || 0,
+        invoiceNo, invoicePdf: invoicePdfName, maintenanceLogs: []
     };
 
     const dbAssetPayload = {
-        company: company,
-        serial_tag: serial,
-        category: category,
-        status: status,
-        assigned_to: null,
-        date: date || null,
-        warranty_date: warrantyDate || null,
-        vendor: vendor,
-        model_number: model,
-        ram: ram,
-        processor: processor,
-        graphics: graphics,
-        cost: Number(cost) || 0,
-        invoice_no: invoiceNo,
-        maintenance_logs: []
+        company: company, serial_tag: serial, category: category, status: status,
+        assigned_to: null, date: date || null, warranty_date: warrantyDate || null,
+        vendor: vendor, model_number: model, ram: ram, processor: processor,
+        graphics: graphics, cost: Number(cost) || 0, invoice_no: invoiceNo, maintenance_logs: []
     };
 
     const { error: assetError } = await db.from(targetTable).insert([dbAssetPayload]);
@@ -1580,14 +1462,7 @@ async function addEmployeeFromModal(e) {
     if (employees.some(em => em.id === id)) { alert("ID exists!"); return; }
 
     const newEmp = { id, name, email, dept, assigned: [] };
-
-    const dbEmpPayload = {
-        id: id,
-        name: name,
-        email: email,
-        dept: dept,
-        assigned: []
-    };
+    const dbEmpPayload = { id, name, email, dept, assigned: [] };
 
     const { error: empError } = await db.from('employees').insert([dbEmpPayload]);
     if (empError) {
@@ -1652,11 +1527,7 @@ async function submitAssetRequest(event) {
     date: new Date().toISOString().split("T")[0],
   };
 
-  const { data, error } = await db
-    .from("asset_requests")
-    .insert([newRow])
-    .select();
-
+  const { error } = await db.from("asset_requests").insert([newRow]);
   if (error) {
     console.error("Error submitting request:", error);
     alert("Failed to submit request: " + error.message);
@@ -1672,43 +1543,17 @@ async function submitAssetRequest(event) {
   if (typeof auditLogs !== "undefined" && Array.isArray(auditLogs)) {
     auditLogs.unshift(newLog);
   }
+  await db.from("audit_logs").insert([newLog]);
 
-  const { error: logError } = await db
-    .from("audit_logs")
-    .insert([newLog]);
-
-  if (logError) {
-    console.error("Error inserting audit log:", logError);
-  }
-
-  if (typeof renderAuditLogsTable === "function") {
-    renderAuditLogsTable();
-  }
-
-  if (event && event.target) {
-    event.target.reset();
-  }
-  if (typeof closeRequestModal === "function") {
-    closeRequestModal();
-  }
-
-  if (typeof fetchRequestsFromSupabase === "function") {
-    await fetchRequestsFromSupabase();
-  } else if (typeof fetchAssetRequests === "function") {
-    await fetchAssetRequests();
-  }
-
-  if (typeof renderRequestsTable === "function") {
-    renderRequestsTable();
-  }
-  if (typeof renderRequestsBadge === "function") {
-    renderRequestsBadge();
-  }
+  if (event && event.target) event.target.reset();
+  closeRequestModal();
+  await fetchRequestsFromSupabase();
+  renderRequestsTable();
+  renderRequestsBadge();
 }
 
 function exportAssetsCSV() {
   const list = typeof assets !== "undefined" && Array.isArray(assets) ? assets : [];
-
   if (!list.length) {
     alert("No assets to export.");
     return;
@@ -1716,25 +1561,10 @@ function exportAssetsCSV() {
 
   const escapeHtml = (val) => {
     if (val === null || val === undefined) return "";
-    return String(val)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/[\r\n]+/g, " ")
-      .trim();
+    return String(val).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/[\r\n]+/g, " ").trim();
   };
 
-  const headers = [
-    "Serial / Tag",
-    "Model / Name",
-    "Category",
-    "Status",
-    "Assigned To",
-    "Purchase Date",
-    "Vendor",
-    "Cost (INR)"
-  ];
+  const headers = ["Serial / Tag", "Model / Name", "Category", "Status", "Assigned To", "Purchase Date", "Vendor", "Cost (INR)"];
 
   const rows = list.map((a) => {
     const serial = a.serial_tag ?? a.serialTag ?? a.serial ?? "";
@@ -1745,19 +1575,18 @@ function exportAssetsCSV() {
     const purchaseDate = a.date ?? a.purchase_date ?? a.purchaseDate ?? "";
     const vendor = a.vendor ?? "";
     const rawCost = a.cost;
-    const formattedCost =
-      rawCost !== null && rawCost !== undefined && rawCost !== "" && !isNaN(Number(rawCost))
+    const formattedCost = (rawCost !== null && rawCost !== undefined && rawCost !== "" && !isNaN(Number(rawCost)))
         ? `₹${Number(rawCost).toLocaleString("en-IN")}`
         : escapeHtml(rawCost ?? "");
 
     return `
       <tr>
-        <td style="padding:7px 10px; border:1px solid #cbd5e1; mso-number-format:'\\@';">${escapeHtml(serial)}</td>
-        <td style="padding:7px 10px; border:1px solid #cbd5e1; mso-number-format:'\\@';">${escapeHtml(model)}</td>
+        <td style="padding:7px 10px; border:1px solid #cbd5e1;">${escapeHtml(serial)}</td>
+        <td style="padding:7px 10px; border:1px solid #cbd5e1;">${escapeHtml(model)}</td>
         <td style="padding:7px 10px; border:1px solid #cbd5e1;">${escapeHtml(category)}</td>
         <td style="padding:7px 10px; border:1px solid #cbd5e1; font-weight:bold;">${escapeHtml(status)}</td>
         <td style="padding:7px 10px; border:1px solid #cbd5e1;">${escapeHtml(assignedTo)}</td>
-        <td style="padding:7px 10px; border:1px solid #cbd5e1; mso-number-format:'\\@';">${escapeHtml(purchaseDate)}</td>
+        <td style="padding:7px 10px; border:1px solid #cbd5e1;">${escapeHtml(purchaseDate)}</td>
         <td style="padding:7px 10px; border:1px solid #cbd5e1;">${escapeHtml(vendor)}</td>
         <td style="padding:7px 10px; border:1px solid #cbd5e1; text-align:right;">${formattedCost}</td>
       </tr>
@@ -1765,63 +1594,23 @@ function exportAssetsCSV() {
   }).join("");
 
   const todayStr = new Date().toISOString().split("T")[0];
-
   const excelHtml = `
-    <html xmlns:o="urn:schemas-microsoft-com:office:office"
-          xmlns:x="urn:schemas-microsoft-com:office:excel"
-          xmlns="http://www.w3.org/TR/REC-html40">
-    <head>
-      <meta charset="UTF-8">
-      <!--[if gte mso 9]>
-      <xml>
-        <x:ExcelWorkbook>
-          <x:ExcelWorksheets>
-            <x:ExcelWorksheet>
-              <x:Name>Assets Inventory</x:Name>
-              <x:WorksheetOptions>
-                <x:DisplayGridlines/>
-              </x:WorksheetOptions>
-            </x:ExcelWorksheet>
-          </x:ExcelWorksheets>
-        </x:ExcelWorkbook>
-      </xml>
-      <![endif]-->
-    </head>
+    <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+    <head><meta charset="UTF-8"></head>
     <body style="font-family: Calibri, Arial, sans-serif; font-size: 11pt;">
       <table style="border-collapse: collapse; width: 100%;">
-        <tr>
-          <td colspan="8" style="background-color: #0f172a; color: #ffffff; font-size: 16pt; font-weight: bold; padding: 12px 10px; border: 1px solid #0f172a;">
-            ARGOS ASSETS INVENTORY REPORT
-          </td>
-        </tr>
-        <tr>
-          <td colspan="8" style="background-color: #f1f5f9; color: #334155; font-size: 10pt; padding: 6px 10px; border: 1px solid #cbd5e1;">
-            Generated On: <strong>${todayStr}</strong> &nbsp;|&nbsp; Total Assets: <strong>${list.length}</strong>
-          </td>
-        </tr>
+        <tr><td colspan="8" style="background-color: #0f172a; color: #ffffff; font-size: 16pt; font-weight: bold; padding: 12px 10px;">ARGOS ASSETS INVENTORY REPORT</td></tr>
+        <tr><td colspan="8" style="background-color: #f1f5f9; color: #334155; font-size: 10pt; padding: 6px 10px;">Generated On: <strong>${todayStr}</strong> | Total Assets: <strong>${list.length}</strong></td></tr>
         <tr><td colspan="8" style="height: 8px;"></td></tr>
-        <thead>
-          <tr>
-            ${headers.map((h) => `
-              <th style="background-color: #1d4ed8; color: #ffffff; font-weight: bold; padding: 9px 10px; border: 1px solid #1e40af; text-align: left;">
-                ${escapeHtml(h)}
-              </th>
-            `).join("")}
-          </tr>
-        </thead>
-        <tbody>
-          ${rows}
-        </tbody>
+        <thead><tr>${headers.map((h) => `<th style="background-color: #4F46E5; color: #ffffff; font-weight: bold; padding: 9px 10px; border: 1px solid #4338CA; text-align: left;">${escapeHtml(h)}</th>`).join("")}</tr></thead>
+        <tbody>${rows}</tbody>
       </table>
     </body>
     </html>
   `;
 
-  const blob = new Blob(["\uFEFF" + excelHtml], {
-    type: "application/vnd.ms-excel;charset=utf-8;"
-  });
+  const blob = new Blob(["\uFEFF" + excelHtml], { type: "application/vnd.ms-excel;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
-
   const link = document.createElement("a");
   link.href = url;
   link.setAttribute("download", `assets_inventory_${todayStr}.xls`);
@@ -1831,7 +1620,7 @@ function exportAssetsCSV() {
   URL.revokeObjectURL(url);
 }  
 
-// --- PART 9: Deletion Logic, Global Refresh, Warranty Alerts & Bulk CSV Import ---
+// --- PART 7: Deletion Logic, Global Refresh, Alerts & Bulk Import ---
 
 async function deleteAsset(serial) {
     if (confirm("Delete " + serial + "?")) {
@@ -1874,7 +1663,7 @@ async function refreshAllData() {
         await fetchRequestsFromSupabase();
         await fetchAuditLogsFromSupabase();
     } catch (err) {
-        console.error("Error fetching data from Supabase during refresh:", err);
+        console.error("Error fetching data from Supabase:", err);
     }
 
     const totalEl = document.getElementById('stat-total');
@@ -1933,7 +1722,7 @@ function checkWarrantyAlerts() {
     }
 }
 
-// --- BULK CSV IMPORT FUNCTIONS ---
+// --- BULK CSV IMPORT FOR ASSETS ---
 function openBulkImportModal() {
     const modal = document.getElementById('bulkImportModal');
     if (modal) modal.style.display = 'flex';
@@ -1956,7 +1745,7 @@ function processCSVImport() {
     const file = fileInput.files[0];
     const reader = new FileReader();
 
-    reader.onload = function(e) {
+    reader.onload = async function(e) {
         try {
             const text = e.target.result;
             const lines = text.split(/\r\n|\n/).map(row => row.trim()).filter(row => row.length > 0);
@@ -1969,6 +1758,7 @@ function processCSVImport() {
             const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
             let importedCount = 0;
             let skippedCount = 0;
+            let newDbAssets = [];
 
             for (let i = 1; i < lines.length; i++) {
                 const values = lines[i].split(',').map(v => v.trim());
@@ -1984,7 +1774,7 @@ function processCSVImport() {
                     continue;
                 }
 
-                assets.push({
+                const assetObj = {
                     serial: rowData.serial,
                     category: rowData.category || 'Other',
                     status: rowData.status || 'In Stock',
@@ -2000,12 +1790,35 @@ function processCSVImport() {
                     invoiceNo: rowData.invoiceno || '',
                     invoicePdf: '',
                     maintenanceLogs: []
+                };
+
+                assets.push(assetObj);
+                newDbAssets.push({
+                    company: 'ARGOS',
+                    serial_tag: assetObj.serial,
+                    category: assetObj.category,
+                    status: assetObj.status,
+                    assigned_to: null,
+                    date: assetObj.date,
+                    warranty_date: assetObj.warrantyDate || null,
+                    vendor: assetObj.vendor,
+                    model_number: assetObj.model,
+                    ram: assetObj.ram,
+                    processor: assetObj.processor,
+                    graphics: assetObj.graphics,
+                    cost: assetObj.cost,
+                    invoice_no: assetObj.invoiceNo,
+                    maintenance_logs: []
                 });
                 importedCount++;
             }
 
+            if (newDbAssets.length > 0) {
+                await db.from('assets').insert(newDbAssets);
+            }
+
             saveData();
-            refreshAllData();
+            await refreshAllData();
             closeBulkImportModal();
 
             alert("Bulk Import Complete!\n✅ Successfully Imported: " + importedCount + "\n⚠️ Skipped (Duplicates/Invalid): " + skippedCount);
@@ -2018,7 +1831,88 @@ function processCSVImport() {
     reader.readAsText(file);
 } 
 
-// --- PART 10: Maintenance, Consumables & Asset History ---
+// --- BULK CSV IMPORT FOR EMPLOYEES ---
+function openEmployeeBulkImportModal() {
+    const modal = document.getElementById('employeeBulkImportModal');
+    if (modal) modal.style.display = 'flex';
+}
+
+function closeEmployeeBulkImportModal() {
+    const modal = document.getElementById('employeeBulkImportModal');
+    if (modal) modal.style.display = 'none';
+    const input = document.getElementById('employeeCsvFileInput');
+    if (input) input.value = '';
+}
+
+async function processEmployeeCSVImport() {
+    const fileInput = document.getElementById('employeeCsvFileInput');
+    if (!fileInput || !fileInput.files || !fileInput.files[0]) {
+        alert("Please select an employee CSV file first!");
+        return;
+    }
+
+    const file = fileInput.files[0];
+    const reader = new FileReader();
+
+    reader.onload = async function(e) {
+        try {
+            const text = e.target.result;
+            const lines = text.split(/\r\n|\n/).map(row => row.trim()).filter(row => row.length > 0);
+
+            if (lines.length < 2) {
+                alert("CSV file is empty or missing headers!");
+                return;
+            }
+
+            const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
+            let importedCount = 0;
+            let skippedCount = 0;
+            let newEmployeesList = [];
+
+            for (let i = 1; i < lines.length; i++) {
+                const values = lines[i].split(',').map(v => v.trim());
+                if (values.length === 0 || (values.length === 1 && values[0] === '')) continue;
+
+                let rowData = {};
+                headers.forEach((header, index) => {
+                    rowData[header] = values[index] ? values[index].replace(/^["']|["']$/g, '') : '';
+                });
+
+                const empId = rowData.id || rowData.empid || rowData.emp_id || '';
+                const empName = rowData.name || rowData.empname || rowData.employee_name || '';
+                const empEmail = rowData.email || rowData.empemail || '';
+                const empDept = rowData.dept || rowData.department || 'General';
+
+                if (!empId || employees.some(em => em.id.toLowerCase() === empId.toLowerCase())) {
+                    skippedCount++;
+                    continue;
+                }
+
+                const newEmp = { id: empId, name: empName, email: empEmail, dept: empDept, assigned: [] };
+                employees.push(newEmp);
+                newEmployeesList.push({ id: empId, name: empName, email: empEmail, dept: empDept, assigned: [] });
+                importedCount++;
+            }
+
+            if (newEmployeesList.length > 0) {
+                await db.from('employees').insert(newEmployeesList);
+            }
+
+            saveData();
+            await refreshAllData();
+            closeEmployeeBulkImportModal();
+
+            alert("Employee Bulk Import Complete!\n✅ Successfully Imported: " + importedCount + "\n⚠️ Skipped (Duplicates/Invalid): " + skippedCount);
+        } catch (err) {
+            console.error("Employee CSV Import Error:", err);
+            alert("Error parsing CSV file. Please check file format.");
+        }
+    };
+
+    reader.readAsText(file);
+}
+
+// --- PART 8: Maintenance & Consumables ---
 
 let currentMaintSerial = null;
 
@@ -2103,7 +1997,6 @@ function renderMaintenanceTimeline() {
     listEl.innerHTML = html;
 }
 
-// --- CONSUMABLES & ACCESSORIES STOCK MANAGEMENT ---
 let consumablesStock = JSON.parse(localStorage.getItem('argos_consumables')) || [];
 
 function openConsumablesModal() {
@@ -2134,7 +2027,6 @@ function addConsumableItem() {
     }
 
     consumablesStock.push({ id: 'CONS-' + Date.now(), name: name, qty: qty, minQty: minQty });
-
     saveConsumablesData();
     renderConsumablesTable();
 
@@ -2225,7 +2117,7 @@ function openAssetHistory(serial) {
             let d = h.timestamp || h.date || 'N/A';
             let act = h.action || h.type || 'Log';
             let det = h.details || 'N/A';
-            html += '<tr style="border-bottom: 1px solid #E2E8F0;"><td style="padding: 8px;">' + d + '</td><td style="padding: 8px; font-weight: 600; color: #2563EB;">' + act + '</td><td style="padding: 8px;">' + det + '</td></tr>';
+            html += '<tr style="border-bottom: 1px solid #E2E8F0;"><td style="padding: 8px;">' + d + '</td><td style="padding: 8px; font-weight: 600; color: #4F46E5;">' + act + '</td><td style="padding: 8px;">' + det + '</td></tr>';
         });
         html += '</table>';
         content.innerHTML = html;
@@ -2280,7 +2172,8 @@ function showCenterAlert(message, confirmLabel = null, onConfirm = null) {
     }
 } 
 
-// --- CUSTOM SEARCHABLE DROPDOWN LOGIC ---
+// --- PART 9: Custom Dropdown & Transfer Logic ---
+
 function openEmpDropdown(type) {
     const otherList = document.getElementById(type === 'old' ? 'new-emp-custom-list' : 'old-emp-custom-list');
     if (otherList) otherList.style.display = 'none';
@@ -2381,7 +2274,7 @@ document.addEventListener('click', function(e) {
     }
 });
 
-// --- RETURN ASSET SEARCHABLE DROPDOWN & BULK RETURN LOGIC ---
+// --- PART 10: Return Assets Logic ---
 
 function openReturnEmpDropdown() {
     filterReturnEmpDropdown();
@@ -2578,7 +2471,6 @@ window.alert = function(message) {
 function renderDashboardLogs() {
     const tbody = document.getElementById('dashboard-recent-logs');
     if (!tbody) return;
-
     tbody.innerHTML = '';
 
     const logsArray = (typeof auditLogs !== 'undefined' && Array.isArray(auditLogs)) ? auditLogs : [];
@@ -2599,17 +2491,12 @@ function renderDashboardLogs() {
     }
 }
 
+// --- PART 11: Department Management ---
+
 const ARGOS_DEPT_KEY = "argos_departments_list";
 const ARGOS_DEFAULT_DEPTS = [
-  "IT Support",
-  "Hardware Ops",
-  "HR & Admin",
-  "Finance",
-  "Operations",
-  "Sales",
-  "Logistics",
-  "Marketing",
-  "Engineering"
+  "IT Support", "Hardware Ops", "HR & Admin", "Finance",
+  "Operations", "Sales", "Logistics", "Marketing", "Engineering"
 ];
 
 function getArgosDepartments() {
