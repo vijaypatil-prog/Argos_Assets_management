@@ -536,8 +536,13 @@ function filterAssetsTable() {
                        '<td>Purchased: ' + a.date + '</td>' +
                        '<td>' + (a.vendor || 'N/A') + ' (' + '₹' + (a.cost || 0) + ')</td>' +
                        '<td><span class="badge ' + badgeClass + '">' + a.status + '</span></td>' +
-                       '<td><button class="btn" style="background:#0284C7; color:#FFF; padding:4px 8px; font-size:11px; margin-right:4px;" onclick="event.stopPropagation(); openMaintenanceModal(\'' + a.serial + '\')">Repair Log</button>' +
-                       '<button class="btn" style="background:#EF4444; color:#FFF; padding:4px 8px; font-size:11px;" onclick="event.stopPropagation(); deleteAsset(\'' + a.serial + '\')">Delete</button></td>';
+                       '<td>' +
+                           '<button class="btn" style="background:#0284C7; color:#FFF; padding:5px 10px; font-size:11px; margin-right:6px;" onclick="event.stopPropagation(); openMaintenanceModal(\'' + a.serial + '\')">Repair Log</button>' +
+                           '<!-- Chhota Square Delete Icon Button -->' +
+                           '<button type="button" title="Delete Asset" style="width: 28px; height: 28px; border-radius: 6px; background: #FEF2F2; color: #EF4444; border: 1px solid #FECACA; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; vertical-align: middle; padding: 0; transition: all 0.2s;" onmouseover="this.style.background=\'#FEE2E2\'" onmouseout="this.style.background=\'#FEF2F2\'" onclick="event.stopPropagation(); deleteAsset(\'' + a.serial + '\')">' +
+                               '<i class="ri-delete-bin-line" style="font-size: 14px;"></i>' +
+                           '</button>' +
+                       '</td>';
         tr.onclick = function() { openAssetDetailModal(a.serial); };
         tbody.appendChild(tr);
     });
@@ -636,11 +641,16 @@ function renderEmployeesTable(searchQuery = '') {
                        '<td>' + (e.dept || 'N/A') + '</td>' +
                        '<td>' + assignedDetails + '</td>' +
                        '<td><button type="button" class="btn" style="padding:4px 8px; font-size:11px; margin-right:4px;" onclick="event.stopPropagation(); openEmployeeQR(\'' + e.id + '\')">QR Code</button><button type="button" class="btn" style="background:#0D9488; color:#FFF; padding:4px 8px; font-size:11px;" onclick="event.stopPropagation(); openEmployeeChallanModal(\'' + e.id + '\')">Challan</button></td>' +
-                       '<td><button type="button" class="btn" style="background:#EF4444; color:#FFF; padding:4px 8px; font-size:11px;" onclick="event.stopPropagation(); deleteEmployee(\'' + e.id + '\')">Delete</button></td>';
+                       '<td>' +
+                           '<!-- Chhota Square Delete Icon Button -->' +
+                           '<button type="button" title="Delete Employee" style="width: 28px; height: 28px; border-radius: 6px; background: #FEF2F2; color: #EF4444; border: 1px solid #FECACA; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; vertical-align: middle; padding: 0; transition: all 0.2s;" onmouseover="this.style.background=\'#FEE2E2\'" onmouseout="this.style.background=\'#FEF2F2\'" onclick="event.stopPropagation(); deleteEmployee(\'' + e.id + '\')">' +
+                               '<i class="ri-delete-bin-line" style="font-size: 14px;"></i>' +
+                           '</button>' +
+                       '</td>';
         tr.onclick = function() { openEmployeeDetailModal(e.id); };
         tbody.appendChild(tr);
     });
-} 
+}
 
 function openEmployeeDetailModal(empId) {
     const emp = employees.find(e => e.id === empId);
