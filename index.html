@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Argos Watch - IT Asset Management System</title>
 
-<!-- External Libraries (Preserved as is) -->
+<!-- External Core Libraries (All Preserved) -->
 <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -50,7 +50,7 @@
         --info: #0284C7;
         --info-bg: #F0F9FF;
 
-        /* Elevation & Polish */
+        /* Elevation & Radii */
         --radius-sm: 8px;
         --radius: 14px;
         --radius-lg: 20px;
@@ -510,7 +510,7 @@
         animation: scaleUp 0.24s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    /* Alignment Fixes */
+    /* Spacing & Alignments */
     #employees-table-body td div, 
     #employees-table-body button,
     td button {
@@ -522,19 +522,6 @@
         display: inline-flex;
         gap: 6px;
         align-items: center;
-    }
-
-    .quick-action-pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        padding: 8px 16px;
-        border-radius: 9px;
-        font-size: 12.5px;
-        font-weight: 600;
-        cursor: pointer;
-        transition: var(--transition);
-        border: 1px solid transparent;
     }
 </style>
 </head>
@@ -903,16 +890,25 @@
                 </div>
             </div>
 
-            <!-- ================= EMPLOYEES TAB ================= -->
+            <!-- ================= EMPLOYEES & QR TAB ================= -->
             <div id="tab-employees" class="tab-content">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 14px;">
                     <div>
                         <h3 style="font-size: 20px; font-weight: 800; color: #0F172A; letter-spacing: -0.4px;">Registered Employees & Assigned Assets</h3>
                         <p style="font-size: 12.5px; color: var(--text-muted); margin-top: 2px;">View employee asset portfolios and generate instant QR identity</p>
                     </div>
-                    <button type="button" class="btn" onclick="openEmployeeModal()">
-                        <i class="ri-user-add-line"></i> Add Employee
-                    </button>
+                    <!-- IMPORT, EXPORT AUR ADD TEENO BUTTONS -->
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <button type="button" class="btn" style="background: #7C3AED;" onclick="openEmployeeBulkImportModal()">
+                            <i class="ri-file-upload-line"></i> Import CSV
+                        </button>
+                        <button type="button" class="btn" style="background: #0D9488;" onclick="downloadEmployeesCSV()">
+                            <i class="ri-file-download-line"></i> Export CSV
+                        </button>
+                        <button type="button" class="btn" onclick="openEmployeeModal()">
+                            <i class="ri-user-add-line"></i> Add Employee
+                        </button>
+                    </div>
                 </div>
 
                 <div class="card">
@@ -1290,7 +1286,6 @@
 
         </div> <!-- End content-area -->
     </div> <!-- End main-wrapper -->
-
         <!-- ================= MODALS & POPUPS ================= -->
 
     <!-- Print Modal -->
@@ -1558,7 +1553,7 @@
         </div>
     </div>
 
-    <!-- Bulk Import CSV Modal -->
+    <!-- Bulk Import Assets CSV Modal -->
     <div id="bulkImportModal" class="modal-overlay" style="display:none;">
         <div class="modal-card" style="max-width: 500px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px;">
@@ -1575,6 +1570,27 @@
             <div style="display: flex; justify-content: flex-end; gap: 10px;">
                 <button type="button" class="btn" style="background: #64748B;" onclick="closeBulkImportModal()">Cancel</button>
                 <button type="button" class="btn" onclick="processCSVImport()">Upload & Import</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bulk Import Employees CSV Modal -->
+    <div id="employeeBulkImportModal" class="modal-overlay" style="display:none;">
+        <div class="modal-card" style="max-width: 500px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px;">
+                <h3 style="font-size: 16px; font-weight: 700; color: #0F172A; margin: 0;">Bulk Import Employees via CSV</h3>
+                <button type="button" onclick="closeEmployeeBulkImportModal()" style="background:none; border:none; font-size:18px; cursor:pointer; color: #64748B;">✕</button>
+            </div>
+            <p style="font-size: 12px; color: #64748B; margin-bottom: 14px;">
+                Upload a CSV file containing columns: <br>
+                <code style="background: #F1F5F9; padding: 2px 6px; border-radius: 4px; font-size: 11px;">id, name, email, department</code>
+            </p>
+            <div style="margin-bottom: 20px;">
+                <input type="file" id="employeeCsvFileInput" accept=".csv" class="form-control">
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                <button type="button" class="btn" style="background: #64748B;" onclick="closeEmployeeBulkImportModal()">Cancel</button>
+                <button type="button" class="btn" onclick="processEmployeeCSVImport()">Upload & Import</button>
             </div>
         </div>
     </div>
@@ -1656,7 +1672,7 @@
         </div>
     </div>
 
-    <!-- Inline Init Script (Preserved & Enhanced) -->
+    <!-- Core Initializer & Export Engine Scripts -->
     <script>
         (function initTopbarDateAndEmployeeModal() {
             const dateEl = document.getElementById('current-date');
@@ -1683,6 +1699,44 @@
                 };
             }
         })();
+
+        // Employee Bulk Import Handlers
+        function openEmployeeBulkImportModal() {
+            const modal = document.getElementById('employeeBulkImportModal');
+            if (modal) modal.style.display = 'flex';
+        }
+
+        function closeEmployeeBulkImportModal() {
+            const modal = document.getElementById('employeeBulkImportModal');
+            if (modal) modal.style.display = 'none';
+        }
+
+        // Instant Employee CSV Export Engine
+        function downloadEmployeesCSV() {
+            const table = document.getElementById("employees-table-body");
+            if (!table || table.rows.length === 0) {
+                alert("No employee records found to export!");
+                return;
+            }
+            let csvContent = "Emp ID,Name,Department,Assigned Assets\n";
+            Array.from(table.rows).forEach(row => {
+                const cols = row.querySelectorAll("td");
+                if (cols.length >= 4) {
+                    const empId = `"${cols[0].innerText.replace(/"/g, '""').trim()}"`;
+                    const name = `"${cols[1].innerText.replace(/"/g, '""').replace(/\n/g, ' - ').trim()}"`;
+                    const dept = `"${cols[2].innerText.replace(/"/g, '""').trim()}"`;
+                    const assets = `"${cols[3].innerText.replace(/"/g, '""').replace(/\n/g, ' ').trim()}"`;
+                    csvContent += `${empId},${name},${dept},${assets}\n`;
+                }
+            });
+            const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = `Argos_Employees_${new Date().toISOString().slice(0, 10)}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
     </script>
     <script src="app.js"></script>
 </body>
