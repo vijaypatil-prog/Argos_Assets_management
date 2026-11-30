@@ -643,40 +643,216 @@
         border-radius: 8px;
     }
 
-    /* ================= PRINT STYLES ================= */
-    @media print {
-        .no-print,
-        .challan-actions {
-            display: none !important;
-        }
-
-        body * {
-            visibility: hidden;
-        }
-
-        #employeeChallanModal,
-        #employeeChallanModal * {
-            visibility: visible;
-        }
-
-        #employeeChallanModal {
-            position: static !important;
-            background: transparent !important;
-            padding: 0 !important;
-            margin: 0 !important;
-        }
-
-        .argos-asset-table-wrap {
-            border: 1px solid #CBD5E1;
-            box-shadow: none;
-        }
-
-        .argos-emp-badge {
-            border: 1px solid #94A3B8;
-            background: #FFFFFF;
-            color: #0F172A;
-        }
+   /* ================= PRINT STYLES ================= */
+@media print {
+    @page {
+        size: A4 portrait;
+        margin: 12mm;
     }
+
+    html, body {
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+        background: #FFFFFF !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .no-print,
+    .challan-actions,
+    #employeeChallanModal button,
+    #employeeChallanModal .btn {
+        display: none !important;
+        visibility: hidden !important;
+    }
+
+    body * {
+        visibility: hidden;
+    }
+
+    #employeeChallanModal,
+    #employeeChallanModal * {
+        visibility: visible;
+    }
+
+    #employeeChallanModal {
+        position: fixed !important;
+        inset: 0 !important;
+        width: 100% !important;
+        height: auto !important;
+        display: block !important;
+        background: #FFFFFF !important;
+        backdrop-filter: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
+    }
+
+    #employeeChallanModal .modal-card {
+        position: static !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        max-height: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        overflow: visible !important;
+        animation: none !important;
+        transform: none !important;
+    }
+
+    .argos-asset-table-wrap {
+        border: 1px solid #CBD5E1;
+        box-shadow: none;
+    }
+
+    .argos-emp-badge {
+        border: 1px solid #94A3B8;
+        background: #FFFFFF;
+        color: #0F172A;
+    }
+
+    .handover-doc-box {
+        border: 1.5px solid #0F172A !important;
+        border-radius: 4px !important;
+        padding: 16px 20px !important;
+        box-shadow: none !important;
+        page-break-inside: avoid;
+    }
+
+    .handover-table th {
+        background: #0F172A !important;
+        color: #FFFFFF !important;
+    }
+
+    .handover-policy-box {
+        background: #F8FAFC !important;
+        border: 1px solid #CBD5E1 !important;
+        border-left: 4px solid #0F172A !important;
+        page-break-inside: avoid;
+    }
+
+    .handover-sign-grid {
+        margin-top: 24px !important;
+        page-break-inside: avoid;
+    }
+}
+
+/* ================= HANDOVER DOCUMENT STYLES (SCREEN + PRINT) ================= */
+.handover-doc-box {
+    background: #FFFFFF;
+    color: #0F172A;
+    padding: 20px 22px;
+    border: 1px solid #CBD5E1;
+    border-radius: 6px;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.handover-doc-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 2px solid #0F172A;
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+}
+
+.handover-doc-title {
+    font-size: 16.5px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    color: #0F172A;
+    margin: 0;
+}
+
+.handover-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 7px 20px;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 5px;
+    padding: 10px 12px;
+    margin-bottom: 14px;
+    font-size: 12.5px;
+    color: #1E293B;
+}
+
+.handover-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 6px;
+    margin-bottom: 14px;
+    font-size: 12.5px;
+}
+
+.handover-table th,
+.handover-table td {
+    border: 1px solid #CBD5E1;
+    padding: 7px 10px;
+    text-align: left;
+}
+
+.handover-table th {
+    background: #0F172A;
+    color: #FFFFFF;
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 0.3px;
+}
+
+.handover-policy-box {
+    margin-top: 10px;
+    padding: 11px 14px;
+    background: #F8FAFC;
+    border: 1px solid #CBD5E1;
+    border-left: 4px solid #0F172A;
+    border-radius: 4px;
+}
+
+.handover-policy-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: #0F172A;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin: 0 0 6px 0;
+}
+
+.handover-policy-list {
+    margin: 0;
+    padding-left: 16px;
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: #1E293B;
+}
+
+.handover-policy-list li {
+    margin-bottom: 4px;
+}
+
+.handover-policy-list li:last-child {
+    margin-bottom: 0;
+}
+
+.handover-sign-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 36px;
+    margin-top: 26px;
+    padding-top: 10px;
+}
+
+.handover-sign-line {
+    border-top: 1px solid #334155;
+    padding-top: 6px;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: #1E293B;
+}
 
 </style>
 </head>
@@ -1488,22 +1664,24 @@
         </div>
     </div>
 
-   <!-- Employee Challan Modal -->
+  <!-- IT Asset Handover Document Modal -->
 <div id="employeeChallanModal" class="modal-overlay">
-    <div class="modal-card" style="max-width: 620px;">
+    <div class="modal-card" style="max-width: 660px;">
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px;">
             <div style="display: flex; align-items: center; gap: 12px;">
                 <img src="./logo.png" alt="Argos IT Logo" style="height: 44px; width: auto; max-width: 140px; object-fit: contain; display: block; background: transparent; filter: drop-shadow(0 0 1px rgba(15, 23, 42, 0.35));" />
-                <h3 id="employee-challan-title" style="font-size: 16px; font-weight: 700; color: #0F172A; margin: 0;">Employee Challan</h3>
+                <h3 id="employee-challan-title" style="font-size: 16px; font-weight: 700; color: #0F172A; margin: 0;">IT Asset Handover Document</h3>
             </div>
             <button type="button" class="no-print" onclick="closeEmployeeChallanModal()" style="background: none; border: none; font-size: 20px; line-height: 1; cursor: pointer; color: #475569;">&times;</button>
         </div>
-        <div id="employee-challan-body" style="font-size: 13px; line-height: 1.6; padding: 10px 0;"></div>
-        <div class="no-print" style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px;">
-            <button type="button" class="btn" style="background: #0F172A; color: #FFFFFF; border: 1px solid #1E293B; padding: 5px 11px; font-size: 11.5px; border-radius: 6px;" onclick="sendChallanViaEmail()">Send via Email</button>
-            <button type="button" class="btn" style="background: #0F172A; color: #FFFFFF; border: 1px solid #1E293B; padding: 5px 11px; font-size: 11.5px; border-radius: 6px;" onclick="window.print()">Print Challan</button>
-            <button type="button" class="btn" style="background: #0F172A; color: #FFFFFF; border: 1px solid #1E293B; padding: 5px 11px; font-size: 11.5px; border-radius: 6px;" onclick="closeEmployeeChallanModal()">Close</button>
-        </div>
+
+        <div id="employee-challan-body" style="font-size: 13px; line-height: 1.6; padding: 6px 0;"></div>
+
+        <div class="no-print" style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px;">
+    <button type="button" class="btn no-print" style="background: #0D9488; color: #FFFFFF; border: 1px solid #0F766E; padding: 6px 12px; font-size: 12px; border-radius: 6px;" onclick="sendChallanEmail(window.activeHandoverEmpId)">Send via Email</button>
+    <button type="button" class="btn no-print" style="background: #2563EB; color: #FFFFFF; border: 1px solid #1D4ED8; padding: 6px 12px; font-size: 12px; border-radius: 6px;" onclick="window.print()">Print Document</button>
+    <button type="button" class="btn no-print" style="background: #475569; color: #FFFFFF; border: 1px solid #334155; padding: 6px 12px; font-size: 12px; border-radius: 6px;" onclick="closeEmployeeChallanModal()">Close</button>
+</div>
     </div>
 </div>
 

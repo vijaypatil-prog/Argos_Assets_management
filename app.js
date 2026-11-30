@@ -840,47 +840,151 @@ function openEmployeeQR(empId) {
 }
 function closeEmployeeQRModal() { document.getElementById('employeeQRModal').style.display = 'none'; }
 
-function openEmployeeChallanModal(empId) {
-    const emp = employees.find(e => e.id === empId);
+function escapeHandoverHtml(value) {
+    return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function escapeHandoverHtml(value) {
+    return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+
+
+  function openEmployeeChallanModal(empId) {
+    const emp = Array.isArray(employees) ? employees.find(e => e && e.id === empId) : null;
     if (!emp) return;
+
+    window.activeHandoverEmpId = emp.id;
+
     const modal = document.getElementById('employeeChallanModal') || document.getElementById('printModal');
     const titleEl = document.getElementById('employee-challan-title');
     const bodyEl = document.getElementById('employee-challan-body') || document.getElementById('print-modal-body');
 
-    if (titleEl) titleEl.innerText = "IT Asset Handover Challan - " + emp.name + " (" + emp.id + ")";
+    const empName = emp.name || 'N/A';
+    const empCode = emp.id || 'N/A';
+    const empDept = emp.dept || emp.department || 'N/A';
+    const empEmail = emp.email || 'N/A';
+    const docDate = new Date().toLocaleDateString('en-GB');
 
-    let assignedAssetsList = '<p style="color:var(--text-muted);">No assets currently assigned.</p>';
-    if (emp.assigned && emp.assigned.length > 0) {
-        assignedAssetsList = '<ul style="margin-left: 20px; margin-top: 5px;">';
-        emp.assigned.forEach(serial => {
-            let ast = assets.find(a => a.serial === serial);
-            let cat = ast ? ast.category : 'Hardware';
-            let vendor = ast && ast.vendor ? ast.vendor : 'N/A';
-            let cost = ast && ast.cost ? '₹' + ast.cost : 'N/A';
-            assignedAssetsList += '<li><strong>' + serial + '</strong> - ' + cat + ' (Vendor: ' + vendor + ', Cost: ' + cost + ')</li>';
-        });
-        assignedAssetsList += '</ul>';
+    if (titleEl) {
+        titleEl.innerText = `IT Asset Handover Document — ${empName} (${empCode})`;
     }
+
+    const assignedSerials = Array.isArray(emp.assigned) ? emp.assigned : [];
+    let totalCost = 0;
+
+    const assetRowsHtml = assignedSerials.length > 0
+        ? assignedSerials.map((serial, index) => {
+            const ast = Array.isArray(assets)
+                ? assets.find(a => a && (a.serial === serial || a.serial_tag === serial || a.serialTag === serial))
+                : null;
+
+            const numericCost = ast && ast.cost !== undefined && ast.cost !== null
+                ? Number(String(ast.cost).replace(/[^0-9.]/g, ''))
+                : 0;
+            if (!Number.isNaN(numericCost) && numericCost > 0) {
+                totalCost += numericCost;
+            }
+
+            const serialNo = serial || 'N/A';
+            const category = ast && ast.category ? ast.category : 'Hardware';
+            const model = ast && (ast.model || ast.model_number || ast.modelNumber || ast.name)
+                ? (ast.model || ast.model_number || ast.modelNumber || ast.name)
+                : 'N/A';
+            const vendor = ast && ast.vendor ? ast.vendor : 'N/A';
+            const costText = numericCost > 0
+                ? `₹${numericCost.toLocaleString('en-IN')}`
+                : (ast && ast.cost ? `₹${ast.cost}` : 'N/A');
+
+            return `
+                <tr>
+                    <td style="white-space: nowrap;">${index + 1}</td>
+                    <td style="white-space: nowrap;"><strong>${escapeHandoverHtml(serialNo)}</strong></td>
+                    <td>${escapeHandoverHtml(category)}</td>
+                    <td>${escapeHandoverHtml(model)}</td>
+                    <td>${escapeHandoverHtml(vendor)}</td>
+                    <td style="white-space: nowrap; text-align: right;">${escapeHandoverHtml(costText)}</td>
+                </tr>
+            `;
+        }).join('')
+        : `
+            <tr>
+                <td colspan="6" style="text-align: center; color: #64748B; padding: 14px;">No IT assets currently assigned.</td>
+            </tr>
+        `;
+
+    const totalRowHtml = assignedSerials.length > 0
+        ? `
+            <tr>
+                <td colspan="5" style="text-align: right; font-weight: 600; background: #F8FAFC;">Total Estimated Cost</td>
+                <td style="white-space: nowrap; text-align: right; font-weight: 700; background: #F8FAFC;">₹${totalCost.toLocaleString('en-IN')}</td>
+            </tr>
+        `
+        : '';
 
     if (bodyEl) {
-        bodyEl.innerHTML =
-            '<div style="border: 2px solid var(--border-color); padding: 20px; border-radius: 8px; background: #FFF;">' +
-                '<h4 style="text-align: center; color: var(--primary); margin-bottom: 15px; font-size: 16px;">ARGOS WATCH - IT HANDOVER CHALLAN</h4>' +
-                '<p><strong>Date:</strong> ' + new Date().toLocaleDateString() + '</p>' +
-                '<p><strong>Employee Name:</strong> ' + emp.name + '</p>' +
-                '<p><strong>Employee ID:</strong> ' + emp.id + '</p>' +
-                '<p><strong>Department:</strong> ' + (emp.dept || 'N/A') + '</p>' +
-                '<p><strong>Email:</strong> ' + (emp.email || 'N/A') + '</p>' +
-                '<hr style="margin: 15px 0; border: 0; border-top: 1px solid var(--border-color);">' +
-                '<p style="font-weight: 600; margin-bottom: 8px;">Assigned IT Assets:</p>' +
-                assignedAssetsList +
-                '<div style="margin-top: 20px; display: flex; gap: 10px; justify-content: flex-end;">' +
-                    '<button class="btn" style="background:#0D9488; font-size:11px;" onclick="sendChallanEmail(\'' + emp.id + '\')">Send via Email</button>' +
-                    '<button class="btn" style="background:#2563EB; font-size:11px;" onclick="window.print()">Print Challan</button>' +
-                    '<button class="btn" style="background:#64748B; font-size:11px;" onclick="closeEmployeeChallanModal()">Close</button>' +
-                '</div>' +
-            '</div>';
+        bodyEl.innerHTML = `
+            <div class="handover-doc-box">
+                <div class="handover-doc-header" style="justify-content: flex-end; padding-bottom: 10px; margin-bottom: 14px;">
+                    <div style="display: flex; gap: 20px; align-items: center; font-size: 12px; color: #1E293B;">
+                        <div><strong>Date:</strong> ${escapeHandoverHtml(docDate)}</div>
+                        <div><strong>Total Assets:</strong> ${assignedSerials.length}</div>
+                    </div>
+                </div>
+
+                <div class="handover-meta-grid">
+                    <div><strong>Employee Name:</strong> ${escapeHandoverHtml(empName)}</div>
+                    <div><strong>Employee ID:</strong> ${escapeHandoverHtml(empCode)}</div>
+                    <div><strong>Department:</strong> ${escapeHandoverHtml(empDept)}</div>
+                    <div><strong>Email:</strong> ${escapeHandoverHtml(empEmail)}</div>
+                </div>
+
+                <div style="overflow-x: auto;">
+                    <table class="handover-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Serial / Tag</th>
+                                <th>Category</th>
+                                <th>Model</th>
+                                <th>Vendor</th>
+                                <th style="text-align: right;">Cost</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${assetRowsHtml}
+                            ${totalRowHtml}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="handover-policy-box">
+                    <h5 class="handover-policy-title">IT Asset Custody &amp; Accountability Policy</h5>
+                    <ul class="handover-policy-list">
+                        <li><strong>Primary Responsibility &amp; Care:</strong> Sole custody and safe handling of all assigned IT assets rest with the employee, who must handle and maintain them with due care throughout the assignment period.</li>
+                        <li><strong>Damage or Loss Liability:</strong> Any physical damage, misuse, or loss of an assigned asset shall be the direct responsibility of the employee to whom the asset is issued.</li>
+                        <li><strong>Salary Deduction Clause:</strong> In the event an assigned asset is damaged or lost due to negligence or mishandling, a recovery amount equal to <strong>50% of the asset value</strong> may be deducted from the employee&rsquo;s salary in accordance with company policy.</li>
+                    </ul>
+                </div>
+
+                <div class="handover-sign-grid">
+                    <div class="handover-sign-line">Employee Signature &amp; Date (Acknowledging Terms)</div>
+                    <div class="handover-sign-line">IT Support / Issued By Signature &amp; Date</div>
+                </div>
+            </div>
+        `;
     }
+
     if (modal) {
         modal.style.display = 'flex';
     }
@@ -900,15 +1004,20 @@ function sendChallanEmail(empId) {
     const empName = String(emp.name || "").trim();
     const empNameLower = empName.toLowerCase();
     const empIdClean = String(emp.id || "").trim().toLowerCase();
+    const empAssignedSerials = Array.isArray(emp.assigned)
+        ? emp.assigned.map(s => String(s).trim().toLowerCase())
+        : [];
 
     let assignedList = [];
     if (typeof assets !== "undefined" && Array.isArray(assets) && assets.length > 0) {
         assignedList = assets.filter(a => {
+            const serialVal = String(a?.serial_tag ?? a?.serialTag ?? a?.serial ?? "").trim().toLowerCase();
             const assignedVal = String(
                 a?.assigned_to ?? a?.assignedTo ?? a?.employee_id ?? a?.emp_id ?? ""
             ).trim().toLowerCase();
 
             return (
+                (empAssignedSerials.length > 0 && serialVal && empAssignedSerials.includes(serialVal)) ||
                 (empIdClean && assignedVal === empIdClean) ||
                 (empNameLower && assignedVal === empNameLower)
             );
@@ -923,15 +1032,17 @@ function sendChallanEmail(empId) {
             const serial = a?.serial_tag ?? a?.serialTag ?? a?.serial ?? "N/A";
             const model = a?.model_number ?? a?.modelNumber ?? a?.model ?? a?.name ?? "N/A";
             const category = a?.category ?? "N/A";
-            return `${index + 1}. ${model} | Serial/Tag: ${serial} | Category: ${category}`;
+            const vendor = a?.vendor ?? "N/A";
+            const cost = a?.cost ? `₹${a.cost}` : "N/A";
+            return `${index + 1}. ${model} | Serial/Tag: ${serial} | Category: ${category} | Vendor: ${vendor} | Cost: ${cost}`;
         }).join("\n")
         : "No assets currently assigned.";
 
-    const subject = encodeURIComponent(`IT Asset Handover Challan (${emp.id}) - Argos Watch`);
+    const subject = encodeURIComponent(`IT Asset Handover Document (${emp.id}) - Argos Watch`);
     const bodyText = [
         `Dear ${emp.name},`,
         ``,
-        `Here is your ARGOS WATCH - IT HANDOVER CHALLAN summary:`,
+        `Here is your ARGOS WATCH - IT ASSET HANDOVER DOCUMENT summary:`,
         ``,
         `Date: ${todayStr}`,
         `Employee Name: ${emp.name}`,
@@ -955,7 +1066,7 @@ function sendChallanEmail(empId) {
     document.body.appendChild(mailLink);
     mailLink.click();
     document.body.removeChild(mailLink);
-} 
+}
 
 async function assignAsset(e) {
     if (e) e.preventDefault();
