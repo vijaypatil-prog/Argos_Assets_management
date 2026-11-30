@@ -7,115 +7,348 @@
 <style>
   * { box-sizing: border-box; font-family: Arial, sans-serif; }
   body { margin: 0; padding: 20px; background: #f8fafc; color: #0f172a; }
+
   .controls {
-    max-width: 900px; margin: 0 auto 24px auto; background: #fff;
-    padding: 16px; border-radius: 10px; border: 1px solid #cbd5e1;
-    display: flex; flex-wrap: wrap; gap: 12px; align-items: end;
+    max-width: 960px;
+    margin: 0 auto 20px auto;
+    background: #fff;
+    padding: 16px;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
   }
+
+  .control-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: end;
+  }
+
+  .divider {
+    border-top: 1px solid #e2e8f0;
+    padding-top: 12px;
+  }
+
   .field { display: flex; flex-direction: column; gap: 4px; }
-  label { font-size: 12px; font-weight: 600; }
-  select, input { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; }
+  label { font-size: 11.5px; font-weight: 600; color: #334155; }
+
+  select, input {
+    padding: 6px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 12.5px;
+    color: #0f172a;
+    background: #fff;
+  }
+
   button {
-    padding: 9px 16px; border: none; border-radius: 6px; cursor: pointer;
-    font-weight: 600; font-size: 13px; color: #fff; background: #4f46e5;
+    padding: 6px 12px;
+    border: 1px solid #1e293b;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 12px;
+    line-height: 1.2;
+    color: #fff;
+    background: #0f172a;
   }
-  button.print-btn { background: #0d9488; }
+
+  button:hover { background: #1e293b; }
+  button.secondary-btn { background: #334155; border-color: #334155; }
+
+  .status-bar {
+    font-size: 12px;
+    color: #475569;
+    background: #f1f5f9;
+    padding: 8px 12px;
+    border-radius: 6px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* Exact PDF Format: 5 Columns, Rounded Border, Centered Bold Code */
   .sheet {
-    max-width: 900px; margin: 0 auto;
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    max-width: 960px;
+    margin: 0 auto;
+    background: #fff;
+    padding: 14px;
+    border-radius: 8px;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
   }
+
   .sticker {
-    background: #fff; border: 1.5px solid #0f172a; border-radius: 6px;
-    padding: 10px 12px; display: flex; flex-direction: column; justify-content: center;
-    min-height: 78px; page-break-inside: avoid;
+    background: #fff;
+    border: 1.5px solid #111827;
+    border-radius: 7px;
+    padding: 14px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 54px;
+    page-break-inside: avoid;
+    break-inside: avoid;
   }
-  .brand { font-size: 9px; font-weight: 700; letter-spacing: 0.8px; color: #475569; }
-  .serial { font-size: 17px; font-weight: 800; margin: 3px 0; color: #0f172a; }
-  .cat { font-size: 11px; font-weight: 600; color: #334155; }
+
+  .serial {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #111827;
+    letter-spacing: 0.2px;
+  }
+
+  .empty-msg {
+    grid-column: 1 / -1;
+    text-align: center;
+    color: #64748b;
+    font-size: 13px;
+    padding: 24px 0;
+  }
 
   @media print {
-    body { background: #fff; padding: 0; }
-    .controls { display: none; }
-    .sheet { max-width: 100%; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-    .sticker { border: 1px dashed #334155; }
+    body { background: #fff; padding: 0; margin: 0; }
+    .controls { display: none !important; }
+    .sheet {
+      max-width: 100%;
+      padding: 0;
+      border-radius: 0;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+    .sticker {
+      border: 1.5px solid #111827;
+      border-radius: 7px;
+      min-height: 52px;
+    }
   }
 </style>
 </head>
 <body>
 
   <div class="controls">
-    <div class="field">
-      <label>Asset Category</label>
-      <select id="catSelect"></select>
+    <!-- Row 1: Generate New Unreserved Stickers -->
+    <div class="control-row">
+      <div class="field">
+        <label>Asset Category</label>
+        <select id="catSelect"></select>
+      </div>
+      <div class="field">
+        <label>Next Start No.</label>
+        <input type="number" id="startNum" value="31" min="1" style="width: 90px;">
+      </div>
+      <div class="field">
+        <label>End No.</label>
+        <input type="number" id="endNum" value="40" min="1" style="width: 90px;">
+      </div>
+      <button type="button" onclick="generateAndReserveStickers()">Generate &amp; Reserve</button>
+      <button type="button" onclick="window.print()">Print Stickers</button>
     </div>
-    <div class="field">
-      <label>Start No.</label>
-      <input type="number" id="startNum" value="1" min="1" style="width: 85px;">
+
+    <!-- Row 2: Damaged Sticker Reprint Only -->
+    <div class="control-row divider">
+      <div class="field">
+        <label>Damaged Sticker Code (Only if damaged/kharab)</label>
+        <input type="text" id="damagedCodeInput" placeholder="e.g. ARG-LAP-005" style="width: 190px; text-transform: uppercase;">
+      </div>
+      <button type="button" class="secondary-btn" onclick="reprintDamagedSticker()">Reprint Damaged Sticker</button>
     </div>
-    <div class="field">
-      <label>End No.</label>
-      <input type="number" id="endNum" value="12" min="1" style="width: 85px;">
-    </div>
-    <button type="button" onclick="renderStickers()">Generate</button>
-    <button type="button" class="print-btn" onclick="window.print()">Print Stickers</button>
+
+    <div class="status-bar" id="statusBar"></div>
   </div>
 
   <div class="sheet" id="stickerSheet"></div>
 
 <script>
+  const RESERVED_KEY = "argos_reserved_stickers_v1";
+  const DAMAGED_KEY = "argos_damaged_stickers_v1";
+
   const items = [
-    { prefix: "ARG-LAP", label: "LAPTOP" },
-    { prefix: "ARG-MON", label: "MONITOR" },
-    { prefix: "ARG-PC", label: "PC (CPU)" },
-    { prefix: "ARG-KEY", label: "KEYBOARD" },
-    { prefix: "ARG-MSE", label: "MOUSE" },
-    { prefix: "ARG-HDP", label: "HEADPHONE" },
-    { prefix: "ARG-HDMI", label: "HDMI CABLE" },
-    { prefix: "ARG-PWA", label: "POWER ADAPTER" },
-    { prefix: "ARG-MSP", label: "MOUSE PAD" },
-    { prefix: "ARG-DKM", label: "DESKTOP MAT" },
-    { prefix: "ARG-PWC", label: "POWER CABLE" },
-    { prefix: "ARG-TEL", label: "TELEPHONE" },
-    { prefix: "ARG-MOB", label: "MOBILE" },
-    { prefix: "ARG-WFD", label: "WIFI DONGLE" },
-    { prefix: "ARG-EXB", label: "EXTENSION BORD" },
-    { prefix: "ARG-PRT", label: "PRINTER" },
-    { prefix: "ARG-USBH", label: "USB HUB" }
+    { prefix: "ARG-LAP", label: "LAPTOP", pdfEnd: 30 },
+    { prefix: "ARG-MON", label: "MONITOR", pdfEnd: 50 },
+    { prefix: "ARG-PC", label: "PC (CPU)", pdfEnd: 50 },
+    { prefix: "ARG-KEY", label: "KEYBOARD", pdfEnd: 50 },
+    { prefix: "ARG-MSE", label: "MOUSE", pdfEnd: 50 },
+    { prefix: "ARG-HDP", label: "HEADPHONE", pdfEnd: 40 },
+    { prefix: "ARG-HDMI", label: "HDMI CABLE", pdfEnd: 60 },
+    { prefix: "ARG-PWA", label: "POWER ADAPTER", pdfEnd: 40 },
+    { prefix: "ARG-PWC", label: "POWER CABLE", pdfEnd: 40 },
+    { prefix: "ARG-MSP", label: "MOUSE PAD", pdfEnd: 50 },
+    { prefix: "ARG-DKM", label: "DESKTOP MAT", pdfEnd: 50 },
+    { prefix: "ARG-TEL", label: "TELEPHONE", pdfEnd: 20 },
+    { prefix: "ARG-MOB", label: "MOBILE", pdfEnd: 10 },
+    { prefix: "ARG-EXB", label: "EXTENSION BOARD", pdfEnd: 20 },
+    { prefix: "ARG-PRT", label: "PRINTER", pdfEnd: 15 },
+    { prefix: "ARG-USBH", label: "USB HUB", pdfEnd: 20 },
+    { prefix: "ARG-HDD", label: "HARD DRIVE", pdfEnd: 10 },
+    { prefix: "ARG-MBC", label: "MOBILE CHARGER", pdfEnd: 10 },
+    { prefix: "ARG-WFD", label: "WIFI DONGLE", pdfEnd: 0 }
   ];
+
+  function buildInitialPdfReserved() {
+    const set = new Set();
+    items.forEach(it => {
+      for (let i = 1; i <= it.pdfEnd; i++) {
+        set.add(`${it.prefix}-${String(i).padStart(3, "0")}`);
+      }
+    });
+    return set;
+  }
+
+  function loadReservedSet() {
+    const raw = localStorage.getItem(RESERVED_KEY);
+    if (!raw) {
+      const initial = buildInitialPdfReserved();
+      localStorage.setItem(RESERVED_KEY, JSON.stringify(Array.from(initial)));
+      return initial;
+    }
+    try {
+      const parsed = JSON.parse(raw);
+      const set = new Set(parsed);
+      // Ensure PDF stickers remain reserved even if older storage existed
+      buildInitialPdfReserved().forEach(code => set.add(code));
+      localStorage.setItem(RESERVED_KEY, JSON.stringify(Array.from(set)));
+      return set;
+    } catch {
+      const initial = buildInitialPdfReserved();
+      localStorage.setItem(RESERVED_KEY, JSON.stringify(Array.from(initial)));
+      return initial;
+    }
+  }
+
+  function saveReservedSet(set) {
+    localStorage.setItem(RESERVED_KEY, JSON.stringify(Array.from(set)));
+  }
+
+  function loadDamagedLog() {
+    try {
+      return JSON.parse(localStorage.getItem(DAMAGED_KEY) || "[]");
+    } catch {
+      return [];
+    }
+  }
+
+  function saveDamagedLog(arr) {
+    localStorage.setItem(DAMAGED_KEY, JSON.stringify(arr));
+  }
+
+  let reservedSet = loadReservedSet();
+
+  function getNextAvailableNumber(prefix) {
+    let n = 1;
+    while (reservedSet.has(`${prefix}-${String(n).padStart(3, "0")}`)) {
+      n++;
+    }
+    return n;
+  }
 
   const catSelect = document.getElementById("catSelect");
   items.forEach((it, idx) => {
     const opt = document.createElement("option");
     opt.value = idx;
-    opt.textContent = `${it.prefix}-001 - ${it.label}`;
+    opt.textContent = `${it.prefix} - ${it.label}`;
     catSelect.appendChild(opt);
   });
 
-  function renderStickers() {
+  function updateCategoryRange() {
+    const item = items[Number(catSelect.value) || 0];
+    const nextNo = getNextAvailableNumber(item.prefix);
+    document.getElementById("startNum").value = nextNo;
+    document.getElementById("endNum").value = nextNo + 9;
+    updateStatusBar(item, []);
+  }
+
+  function updateStatusBar(item, lastBatch) {
+    const statusBar = document.getElementById("statusBar");
+    const nextNo = getNextAvailableNumber(item.prefix);
+    const nextCode = `${item.prefix}-${String(nextNo).padStart(3, "0")}`;
+    const batchText = lastBatch.length > 0
+      ? `Generated & Reserved (${lastBatch.length}): ${lastBatch[0]} to ${lastBatch[lastBatch.length - 1]}`
+      : `Select range and click "Generate & Reserve" to issue new stickers.`;
+
+    statusBar.innerHTML = `
+      <span><strong>Total Reserved Stickers:</strong> ${reservedSet.size} | <strong>Next Available (${item.prefix}):</strong> ${nextCode}</span>
+      <span>${batchText}</span>
+    `;
+  }
+
+  function renderCards(codes) {
+    const sheet = document.getElementById("stickerSheet");
+    sheet.innerHTML = "";
+
+    if (!codes || codes.length === 0) {
+      sheet.innerHTML = `<div class="empty-msg">No new unreserved stickers in this range (already reserved).</div>`;
+      return;
+    }
+
+    codes.forEach(code => {
+      const div = document.createElement("div");
+      div.className = "sticker";
+      div.innerHTML = `<div class="serial">${code}</div>`;
+      sheet.appendChild(div);
+    });
+  }
+
+  function generateAndReserveStickers() {
     const item = items[Number(catSelect.value) || 0];
     let start = parseInt(document.getElementById("startNum").value, 10) || 1;
     let end = parseInt(document.getElementById("endNum").value, 10) || start;
     if (end < start) end = start;
     if (end - start > 200) end = start + 200;
 
-    const sheet = document.getElementById("stickerSheet");
-    sheet.innerHTML = "";
-
+    const newlyIssued = [];
     for (let i = start; i <= end; i++) {
-      const numStr = String(i).padStart(3, "0");
-      const div = document.createElement("div");
-      div.className = "sticker";
-      div.innerHTML = `
-        <div class="brand">ARGOS WATCH IT</div>
-        <div class="serial">${item.prefix}-${numStr}</div>
-        <div class="cat">${item.label}</div>
-      `;
-      sheet.appendChild(div);
+      const code = `${item.prefix}-${String(i).padStart(3, "0")}`;
+      // Skip already reserved stickers so they never re-issue automatically
+      if (reservedSet.has(code)) continue;
+
+      reservedSet.add(code);
+      newlyIssued.push(code);
     }
+
+    saveReservedSet(reservedSet);
+    renderCards(newlyIssued);
+
+    // Advance Start/End inputs to the next unreserved number automatically
+    const nextNo = getNextAvailableNumber(item.prefix);
+    document.getElementById("startNum").value = nextNo;
+    document.getElementById("endNum").value = nextNo + 9;
+    updateStatusBar(item, newlyIssued);
   }
 
-  catSelect.addEventListener("change", renderStickers);
-  renderStickers();
+  function reprintDamagedSticker() {
+    const input = document.getElementById("damagedCodeInput");
+    const code = (input.value || "").trim().toUpperCase();
+    if (!code) {
+      alert("Please enter the damaged sticker code (e.g. ARG-LAP-005).");
+      return;
+    }
+
+    if (!reservedSet.has(code)) {
+      alert(`${code} is not reserved yet. Use "Generate & Reserve" above to issue new stickers.`);
+      return;
+    }
+
+    const log = loadDamagedLog();
+    log.push({ code, reprintedAt: new Date().toISOString() });
+    saveDamagedLog(log);
+
+    // Render only this damaged sticker for reprinting while keeping all other reserved stickers intact
+    renderCards([code]);
+    const item = items[Number(catSelect.value) || 0];
+    updateStatusBar(item, [code]);
+    input.value = "";
+  }
+
+  catSelect.addEventListener("change", updateCategoryRange);
+  updateCategoryRange();
+  renderCards([]);
 </script>
 </body>
 </html>

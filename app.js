@@ -1082,13 +1082,49 @@ async function fulfillRequest(index) {
 
 // --- PART 5: Services, Reports, Settings & Backup ---
 
+function getSixMonthDueDate(serviceDateStr) {
+    const baseDate = new Date(serviceDateStr);
+    if (isNaN(baseDate.getTime())) return 'N/A';
+    const nextDue = new Date(baseDate.getFullYear(), baseDate.getMonth() + 6, baseDate.getDate());
+    return nextDue.toISOString().split('T')[0];
+}
+
+function getSixMonthHealthBadge(serviceDateStr) {
+    const baseDate = new Date(serviceDateStr);
+    if (isNaN(baseDate.getTime())) {
+        return '<span class="badge badge-stock">6M Cycle</span>';
+    }
+    const nextDue = new Date(baseDate.getFullYear(), baseDate.getMonth() + 6, baseDate.getDate());
+    const now = new Date();
+    const daysLeft = Math.ceil((nextDue - now) / (1000 * 60 * 60 * 24));
+
+    if (daysLeft < 0) {
+        return '<span class="badge badge-alert">6M Overdue</span>';
+    }
+    if (daysLeft <= 15) {
+        return '<span class="badge badge-warning">6M Due Soon</span>';
+    }
+    return '<span class="badge badge-stock">Up to Date (6M)</span>';
+}
+
 function renderServiceTable() {
     const tbody = document.getElementById('service-table-body');
     if (!tbody) return;
     tbody.innerHTML = '';
-    if (serviceLogs.length === 0) { tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">No service logs recorded.</td></tr>'; return; }
+    if (serviceLogs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">No service logs recorded.</td></tr>';
+        return;
+    }
     serviceLogs.slice().reverse().forEach(s => {
-        tbody.innerHTML += '<tr><td><strong>' + s.serial + '</strong></td><td>' + s.date + '</td><td>' + s.tech + '</td><td>' + s.tasks + '</td><td><span class="badge badge-stock">Up to Date</span></td></tr>';
+        const nextDue = getSixMonthDueDate(s.date);
+        const healthBadge = getSixMonthHealthBadge(s.date);
+        tbody.innerHTML += '<tr>' +
+            '<td><strong>' + s.serial + '</strong></td>' +
+            '<td>' + s.date + ' <br><small style="color:var(--text-muted);">Next (6M): ' + nextDue + '</small></td>' +
+            '<td>' + s.tech + '</td>' +
+            '<td>' + s.tasks + '</td>' +
+            '<td>' + healthBadge + '</td>' +
+        '</tr>';
     });
 }
 
@@ -1096,11 +1132,17 @@ function downloadServiceReportPDF() {
     if (typeof window.jspdf === 'undefined') { alert("jsPDF library not loaded!"); return; }
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF();
-    doc.text("Argos Watch - PC Maintenance Service Report", 14, 20);
+    doc.text("Argos Watch - PC Maintenance Service Report (6-Month Cycle)", 14, 20);
     let y = 30;
-    serviceLogs.forEach(s => { doc.text(s.serial + " - " + s.date + " - " + s.tech, 14, y); y += 8; });
+    serviceLogs.forEach(s => {
+        const nextDue = getSixMonthDueDate(s.date);
+        doc.text(s.serial + " - " + s.date + " (Next 6M: " + nextDue + ") - " + s.tech, 14, y);
+        y += 8;
+    });
     doc.save("Argos_Service_Report.pdf");
 }
+
+
 
 async function changeAdminPassword(e) {
   if (e) e.preventDefault();
@@ -2622,3 +2664,4 @@ function getModalDepartmentValue() {
 
   return selectEl.value;
 }
+

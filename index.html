@@ -12,8 +12,8 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <!-- Modern Fonts & Remix Icons for Next-Gen UI -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="manifest" href="./manifest.json" />
+<link rel="icon" type="image/png" href="./logo.png" />
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet">
 
@@ -523,235 +523,244 @@
         gap: 6px;
         align-items: center;
     }
+
+    @media print {
+    .no-print,
+    .challan-actions {
+        display: none !important;
+    }
+
+    body * {
+        visibility: hidden;
+    }
+
+    #employeeChallanModal,
+    #employeeChallanModal * {
+        visibility: visible;
+    }
+
+    #employeeChallanModal {
+        position: static !important;
+        background: transparent !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+}
 </style>
 </head>
 
 <body>
+    
     <!-- Login Overlay with Modern Frosted Glass Effect -->
-    <div id="login-overlay" style="display: flex;">
-        <div class="login-card">
-            <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 24px;">
-                <div class="login-brand-badge">
-                    <i class="ri-shield-keyhole-line"></i>
-                </div>
-                <div>
-                    <h2 style="font-size: 20px; font-weight: 800; color: #0F172A; letter-spacing: -0.4px;">Argos Watch IT</h2>
-                    <p style="font-size: 12.5px; color: var(--text-muted); margin-top: 2px;">Asset Management Portal</p>
-                </div>
-            </div>
-            
-            <form onsubmit="handleCombinedLogin(event)" autocomplete="off">
-                <div style="margin-bottom: 18px;">
-                    <label style="font-size: 12px; font-weight: 600; color: #334155; display: block; margin-bottom: 7px;">
-                        Authorized Email Address
-                    </label>
-                    <div style="position: relative;">
-                        <input type="email" id="login-email-input" class="form-control" placeholder="admin@argoswatch.com" autocomplete="off" required style="padding-left: 38px;">
-                        <i class="ri-mail-line" style="position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: #94A3B8; font-size: 16px;"></i>
-                    </div>
-                </div>
-                
-                <div style="margin-bottom: 24px;">
-                    <label style="font-size: 12px; font-weight: 600; color: #334155; display: block; margin-bottom: 7px;">
-                        Secure Password
-                    </label>
-                    <div style="position: relative;">
-                        <input type="password" id="login-pass-input" class="form-control" placeholder="••••••••••••" autocomplete="new-password" required style="padding-left: 38px;">
-                        <i class="ri-lock-password-line" style="position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: #94A3B8; font-size: 16px;"></i>
-                    </div>
-                </div>
-
-                <button type="submit" class="btn" style="background: linear-gradient(135deg, #1E293B, #0F172A); color: #F8FAFC; width: 100%; padding: 13px; border-radius: 9px; font-size: 13.5px; font-weight: 600;">
-                    <i class="ri-login-circle-line"></i> Sign In to System
-                </button>
-            </form>
-            
-            <div style="margin-top: 24px; text-align: center; border-top: 1px solid #F1F5F9; padding-top: 16px;">
-                <span style="font-size: 11.5px; color: #94A3B8; display: inline-flex; align-items: center; gap: 5px;">
-                    <i class="ri-shield-check-line" style="color: #10B981;"></i> 256-bit Encrypted Enterprise Session
-                </span>
-            </div>
-        </div>
-    </div>
-
-    <!-- Modern Dark Sidebar -->
-    <div class="sidebar" id="app-sidebar" style="display: none;">
-        <div class="sidebar-header">
-            <div class="sidebar-logo-icon">
-                <i class="ri-shield-laptop-line"></i>
+<div id="login-overlay" style="display: flex;">
+    <div class="login-card" style="max-width: 360px; width: 92%; padding: 22px 24px; border-radius: 12px;">
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 18px;">
+            <div class="login-brand-badge" style="background: #0F172A; padding: 6px 10px; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                <img src="./logo.png" alt="Argos IT Logo" style="height: 26px; width: auto; object-fit: contain; display: block;" />
             </div>
             <div>
-                <h2 style="font-size: 15px; font-weight: 700; color: #FFFFFF; letter-spacing: -0.2px;">Argos Watch</h2>
-                <p style="font-size: 10.5px; color: #64748B; font-weight: 500;">IT Asset Cloud Platform</p>
+                <h2 style="font-size: 17px; font-weight: 800; color: #0F172A; letter-spacing: -0.3px; margin: 0;">Argos Watch IT</h2>
+                <p style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">Asset Management Portal</p>
             </div>
         </div>
 
-        <div style="padding: 14px 14px 6px 14px;">
-            <button type="button" onclick="switchTab('dashboard', this)" style="width: 100%; background: #131C2E; color: #94A3B8; border: 1px solid rgba(255,255,255,0.08); padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: var(--transition);">
-                <i class="ri-arrow-left-s-line"></i> Back to Dashboard
+        <form onsubmit="handleCombinedLogin(event)" autocomplete="off">
+            <div style="margin-bottom: 13px;">
+                <label style="font-size: 11.5px; font-weight: 600; color: #334155; display: block; margin-bottom: 5px;">
+                    User ID
+                </label>
+                <input type="text" id="login-email-input" class="form-control" autocomplete="off" required style="padding: 7px 10px; font-size: 12.5px; height: 34px; border-radius: 6px;">
+            </div>
+
+            <div style="margin-bottom: 16px;">
+                <label style="font-size: 11.5px; font-weight: 600; color: #334155; display: block; margin-bottom: 5px;">
+                    Password
+                </label>
+                <input type="password" id="login-pass-input" class="form-control" autocomplete="new-password" required style="padding: 7px 10px; font-size: 12.5px; height: 34px; border-radius: 6px;">
+            </div>
+
+            <button type="submit" class="btn" style="background: #0F172A; color: #FFFFFF; border: 1px solid #1E293B; width: 100%; padding: 8px 12px; border-radius: 6px; font-size: 12.5px; font-weight: 600; line-height: 1.2;">
+                Sign In to System
             </button>
+        </form>
+
+        <div style="margin-top: 16px; text-align: center; border-top: 1px solid #F1F5F9; padding-top: 12px;">
+            <span style="font-size: 11px; color: #94A3B8; display: inline-flex; align-items: center; gap: 5px;">
+                <i class="ri-shield-check-line" style="color: #10B981;"></i> 256-bit Encrypted Enterprise Session
+            </span>
         </div>
+    </div>
+</div>
 
-        <div class="sidebar-nav-container">
-            <span class="sidebar-nav-title">Navigation</span>
-            <ul>
-                <li class="sidebar-item active" onclick="switchTab('dashboard', this)">
-                    <div class="item-left"><i class="ri-dashboard-3-line"></i> Dashboard</div>
-                </li>
-                <li class="sidebar-item" onclick="switchTab('assets', this)">
-                    <div class="item-left"><i class="ri-macbook-line"></i> Assets Inventory</div>
-                </li>
-                <li class="sidebar-item" onclick="switchTab('employees', this)">
-                    <div class="item-left"><i class="ri-user-star-line"></i> Employees & QR</div>
-                </li>
-            </ul>
-
-            <span class="sidebar-nav-title" style="margin-top: 10px;">Asset Operations</span>
-            <ul>
-                <li class="sidebar-item" onclick="switchTab('assign', this)">
-                    <div class="item-left"><i class="ri-arrow-right-up-line"></i> Assign Asset</div>
-                </li>
-                <li class="sidebar-item" onclick="switchTab('transfer', this)">
-                    <div class="item-left"><i class="ri-swap-box-line"></i> Transfer Asset</div>
-                </li>
-                <li class="sidebar-item" onclick="switchTab('return', this)">
-                    <div class="item-left"><i class="ri-inbox-unarchive-line"></i> Return Asset</div>
-                </li>
-                <li class="sidebar-item" onclick="switchTab('pc-service', this)">
-                    <div class="item-left"><i class="ri-tools-line"></i> PC Monthly Service</div>
-                </li>
-                <li class="sidebar-item" onclick="switchTab('requests', this)">
-                    <div class="item-left"><i class="ri-question-answer-line"></i> Asset Requests</div>
-                    <span id="req-badge" style="display:none; background:#EF4444; color:#FFF; padding:2px 7px; border-radius:10px; font-size:10px; font-weight:700;">0</span>
-                </li>
-            </ul>
-
-            <span class="sidebar-nav-title" style="margin-top: 10px;">System & Tools</span>
-            <ul>
-                <li class="sidebar-item" onclick="switchTab('scanner', this)">
-                    <div class="item-left"><i class="ri-qr-scan-2-line"></i> QR Scanner</div>
-                </li>
-                <li class="sidebar-item" onclick="switchTab('history', this)">
-                    <div class="item-left"><i class="ri-history-line"></i> Audit Logs</div>
-                </li>
-                <li class="sidebar-item" onclick="switchTab('settings', this)">
-                    <div class="item-left"><i class="ri-settings-4-line"></i> Settings & Backup</div>
-                </li>
-            </ul>
+   <!-- Modern Dark Sidebar -->
+<div class="sidebar" id="app-sidebar" style="display: none;">
+    <div class="sidebar-header">
+        <img src="./logo.w.png" alt="Argos IT Logo" style="height: 40px; width: auto; object-fit: contain; display: block; background: transparent;" />
+        <div>
+            <h2 style="font-size: 15px; font-weight: 700; color: #FFFFFF; letter-spacing: -0.2px;">Argos IT</h2>
+            <p style="font-size: 10.5px; color: #64748B; font-weight: 500;">IT Asset Cloud Portal</p>
         </div>
     </div>
 
+    <div style="padding: 10px 18px 4px 18px; display: flex; align-items: center;">
+        <button type="button" title="Back to Dashboard" aria-label="Back to Dashboard" onclick="switchTab('dashboard', this)" style="background: transparent; border: none; padding: 2px 6px; color: #FFFFFF; font-size: 18px; font-weight: 600; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: var(--transition);">
+            <i class="ri-arrow-left-line"></i>
+        </button>
+    </div>
+
+    <div class="sidebar-nav-container">
+        <span class="sidebar-nav-title" style="font-size: 11.5px; font-weight: 700; color: #CBD5E1; letter-spacing: 0.08em;">Navigation</span>
+        <ul>
+            <li class="sidebar-item active" onclick="switchTab('dashboard', this)">
+                <div class="item-left">Dashboard</div>
+            </li>
+            <li class="sidebar-item" onclick="switchTab('assets', this)">
+                <div class="item-left">Assets Inventory</div>
+            </li>
+            <li class="sidebar-item" onclick="switchTab('employees', this)">
+                <div class="item-left">Employees & QR</div>
+            </li>
+        </ul>
+
+        <span class="sidebar-nav-title" style="margin-top: 12px; font-size: 11.5px; font-weight: 700; color: #CBD5E1; letter-spacing: 0.08em;">Asset Operations</span>
+        <ul>
+            <li class="sidebar-item" onclick="switchTab('assign', this)">
+                <div class="item-left">Assign Asset</div>
+            </li>
+            <li class="sidebar-item" onclick="switchTab('transfer', this)">
+                <div class="item-left">Transfer Asset</div>
+            </li>
+            <li class="sidebar-item" onclick="switchTab('return', this)">
+                <div class="item-left">Return Asset</div>
+            </li>
+            <li class="sidebar-item" onclick="switchTab('pc-service', this)">
+                <div class="item-left">PC Monthly Service</div>
+            </li>
+            <li class="sidebar-item" onclick="switchTab('requests', this)">
+                <div class="item-left">Asset Requests</div>
+                <span id="req-badge" style="display:none; background:#EF4444; color:#FFF; padding:2px 7px; border-radius:10px; font-size:10px; font-weight:700;">0</span>
+            </li>
+        </ul>
+
+        <span class="sidebar-nav-title" style="margin-top: 12px; font-size: 11.5px; font-weight: 700; color: #CBD5E1; letter-spacing: 0.08em;">System & Tools</span>
+        <ul>
+            <li class="sidebar-item" onclick="switchTab('scanner', this)">
+                <div class="item-left">QR Scanner</div>
+            </li>
+            <li class="sidebar-item" onclick="switchTab('history', this)">
+                <div class="item-left">Audit Logs</div>
+            </li>
+            <li class="sidebar-item" onclick="switchTab('settings', this)">
+                <div class="item-left">Settings & Backup</div>
+            </li>
+        </ul>
+    </div>
+</div>
+
     <!-- Main Content Wrapper -->
-    <div class="main-wrapper" id="app-main-content" style="display: none;">
-        <!-- Sleek Topbar -->
-        <div class="topbar">
-            <div style="display: flex; align-items: center; gap: 10px;">
-                <i class="ri-calendar-2-line" style="color: var(--primary); font-size: 16px;"></i>
-                <span id="current-date" style="font-size: 13px; font-weight: 600; color: #475569;"></span>
-            </div>
-
-            <div style="display: flex; gap: 14px; align-items: center;">
-                <div style="display: flex; align-items: center; gap: 8px; padding: 6px 14px; background: #EEF2FF; border: 1px solid #C7D2FE; border-radius: 20px;">
-                    <span style="width: 7px; height: 7px; border-radius: 50%; background: #4F46E5; box-shadow: 0 0 8px #4F46E5;"></span>
-                    <span style="font-size: 12px; font-weight: 700; color: var(--primary);">Argos Watch Live</span>
-                </div>
-
-                <div style="display: flex; align-items: center; gap: 8px; padding-left: 6px;">
-                    <div style="width: 32px; height: 32px; border-radius: 50%; background: #E2E8F0; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: #334155;">
-                        <i class="ri-user-3-line"></i>
-                    </div>
-                    <span id="logged-user-display" style="font-size: 13px; color: #1E293B; font-weight: 600;"></span>
-                </div>
-
-                <button type="button" class="btn" style="background: #F1F5F9; color: #334155; border: 1px solid var(--border-color); padding: 8px 14px;" onclick="switchTab('settings')">
-                    <i class="ri-settings-3-line"></i> Settings
-                </button>
-                <button type="button" class="btn" style="background: #FEF2F2; color: #EF4444; border: 1px solid #FECACA; padding: 8px 14px;" onclick="logoutSystem()">
-                    <i class="ri-logout-box-r-line"></i> Logout
-                </button>
-            </div>
+<div class="main-wrapper" id="app-main-content" style="display: none;">
+    <!-- Sleek Topbar -->
+    <div class="topbar">
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <i class="ri-calendar-2-line" style="color: var(--primary); font-size: 16px;"></i>
+            <span id="current-date" style="font-size: 13px; font-weight: 600; color: #475569;"></span>
         </div>
 
-        <div class="content-area">
+        <div style="display: flex; gap: 14px; align-items: center;">
+            <div style="display: flex; align-items: center; gap: 8px; padding-left: 6px;">
+                <div style="width: 32px; height: 32px; border-radius: 50%; background: #E2E8F0; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: #334155;">
+                    <i class="ri-user-3-line"></i>
+                </div>
+                <span id="logged-user-display" style="font-size: 13px; color: #1E293B; font-weight: 600;"></span>
+            </div>
+
+            <button type="button" class="btn" style="background: #F1F5F9; color: #334155; border: 1px solid var(--border-color); padding: 8px 14px;" onclick="switchTab('settings')">
+                <i class="ri-settings-3-line"></i> Settings
+            </button>
+        </div>
+    </div>
+
+    <div class="content-area">
             <!-- ================= DASHBOARD TAB ================= -->
-            <div id="tab-dashboard" class="tab-content active">
-                <!-- Stats Grid with Modern Cards -->
-                <div class="stats-grid">
-                    <div class="stat-card" onclick="showDashboardStatModal('total')">
-                        <h4><i class="ri-stack-line" style="color: var(--primary);"></i> Total Assets</h4>
-                        <h2 id="stat-total">0</h2>
-                    </div>
-                    <div class="stat-card" onclick="showDashboardStatModal('assigned')">
-                        <h4><i class="ri-user-received-2-line" style="color: #0D9488;"></i> Assigned Assets</h4>
-                        <h2 id="stat-assigned">0</h2>
-                    </div>
-                    <div class="stat-card" onclick="showDashboardStatModal('stock')">
-                        <h4><i class="ri-archive-line" style="color: #10B981;"></i> Available Stock</h4>
-                        <h2 id="stat-stock">0</h2>
-                    </div>
-                    <div class="stat-card" onclick="showDashboardStatModal('repair')" style="background: #FFFBEB; border-color: #FDE68A;">
-                        <h3 style="color: #B45309; font-size:11px;"><i class="ri-tools-line"></i> Under Repair</h3>
-                        <h2 id="stat-repair" style="color: #B45309;">0</h2>
-                    </div>
-                    <div class="stat-card" onclick="showDashboardStatModal('damaged-office')" style="background: #FEF2F2; border-color: #FECACA;">
-                        <h3 style="color: #DC2626; font-size:11px;"><i class="ri-error-warning-line"></i> Damaged (Office)</h3>
-                        <h2 id="stat-damaged-office" style="color: #991B1B;">0</h2>
-                    </div>
-                    <div class="stat-card" onclick="showDashboardStatModal('scrapped')" style="background: #F8FAFC;">
-                        <h3 style="color: #475569; font-size:11px;"><i class="ri-delete-bin-line"></i> Scrapped</h3>
-                        <h2 id="stat-scrapped" style="color: #334155;">0</h2>
-                    </div>
-                    <div class="stat-card" onclick="showDashboardStatModal('employees')">
-                        <h4><i class="ri-team-line" style="color: #6366F1;"></i> Employees</h4>
-                        <h2 id="stat-employees">0</h2>
-                    </div>
-                    <div class="stat-card" style="background: #EFF6FF; border-color: #BFDBFE;">
-                        <h3 style="color: #1D4ED8; font-size:11px;"><i class="ri-money-rupee-circle-line"></i> Total Valuation</h3>
-                        <h2 id="stat-valuation" style="color: #1D4ED8; font-size: 24px;">₹0</h2>
-                    </div>
-                </div>
+<div id="tab-dashboard" class="tab-content active">
+    <!-- Stats Grid with Modern Cards -->
+    <div class="stats-grid">
+        <div class="stat-card" onclick="showDashboardStatModal('total')">
+            <h4>Total Assets</h4>
+            <h2 id="stat-total">0</h2>
+        </div>
+        <div class="stat-card" onclick="showDashboardStatModal('assigned')">
+            <h4>Assigned Assets</h4>
+            <h2 id="stat-assigned">0</h2>
+        </div>
+        <div class="stat-card" onclick="showDashboardStatModal('stock')">
+            <h4>Available Stock</h4>
+            <h2 id="stat-stock">0</h2>
+        </div>
+        <div class="stat-card" onclick="showDashboardStatModal('repair')" style="background: #FFFBEB; border-color: #FDE68A;">
+            <h3 style="color: #B45309; font-size:11px;">Under Repair</h3>
+            <h2 id="stat-repair" style="color: #B45309;">0</h2>
+        </div>
+        <div class="stat-card" onclick="showDashboardStatModal('damaged-office')" style="background: #FEF2F2; border-color: #FECACA;">
+            <h3 style="color: #DC2626; font-size:11px;">Damaged (Office)</h3>
+            <h2 id="stat-damaged-office" style="color: #991B1B;">0</h2>
+        </div>
+        <div class="stat-card" onclick="showDashboardStatModal('scrapped')" style="background: #F8FAFC;">
+            <h3 style="color: #475569; font-size:11px;">Scrapped</h3>
+            <h2 id="stat-scrapped" style="color: #334155;">0</h2>
+        </div>
+        <div class="stat-card" onclick="showDashboardStatModal('employees')">
+            <h4>Employees</h4>
+            <h2 id="stat-employees">0</h2>
+        </div>
+        <div class="stat-card" style="background: #EFF6FF; border-color: #BFDBFE;">
+            <h3 style="color: #1D4ED8; font-size:11px;">Total Valuation</h3>
+            <h2 id="stat-valuation" style="color: #1D4ED8; font-size: 24px;">₹0</h2>
+        </div>
+    </div>
 
-                <!-- Warranty Alert Banner -->
-                <div id="warranty-alert-banner" class="card" style="display:none; background: #FFFBEB; border-color: #FDE68A; margin-bottom: 20px;">
-                    <div style="display: flex; align-items: flex-start; gap: 12px;">
-                        <i class="ri-alarm-warning-line" style="font-size: 20px; color: #D97706; margin-top: 2px;"></i>
-                        <div>
-                            <h4 style="color: #92400E; margin-bottom: 4px; font-size: 13.5px; font-weight: 700;">Warranty Expiry Alerts</h4>
-                            <div id="warranty-alert-text" style="font-size: 12.5px; color: #78350F; line-height: 1.5;"></div>
-                        </div>
-                    </div>
-                </div>
+    <!-- Warranty Alert Banner -->
+    <div id="warranty-alert-banner" class="card" style="display:none; background: #FFFBEB; border-color: #FDE68A; margin-bottom: 20px;">
+        <div style="display: flex; align-items: flex-start; gap: 12px;">
+            <i class="ri-alarm-warning-line" style="font-size: 20px; color: #D97706; margin-top: 2px;"></i>
+            <div>
+                <h4 style="color: #92400E; margin-bottom: 4px; font-size: 13.5px; font-weight: 700;">Warranty Expiry Alerts</h4>
+                <div id="warranty-alert-text" style="font-size: 12.5px; color: #78350F; line-height: 1.5;"></div>
+            </div>
+        </div>
+    </div>
 
-                <!-- System Alert Banner -->
-                <div id="alert-banner" class="card" style="display:none; background: #FEF2F2; border-color: #FECACA; margin-bottom: 20px;">
-                    <div style="display: flex; align-items: flex-start; gap: 12px;">
-                        <i class="ri-notification-badge-line" style="font-size: 20px; color: #DC2626; margin-top: 2px;"></i>
-                        <div>
-                            <h4 style="color: #DC2626; margin-bottom: 4px; font-size: 13.5px; font-weight: 700;">System Alerts & Notifications</h4>
-                            <p id="alert-banner-text" style="font-size: 12.5px; color: #7F1D1D; line-height: 1.5;"></p>
-                        </div>
-                    </div>
-                </div>
-
+    <!-- System Alert Banner -->
+    <div id="alert-banner" class="card" style="display:none; background: #FEF2F2; border-color: #FECACA; margin-bottom: 20px;">
+        <div style="display: flex; align-items: flex-start; gap: 12px;">
+            <i class="ri-notification-badge-line" style="font-size: 20px; color: #DC2626; margin-top: 2px;"></i>
+            <div>
+                <h4 style="color: #DC2626; margin-bottom: 4px; font-size: 13.5px; font-weight: 700;">System Alerts & Notifications</h4>
+                <p id="alert-banner-text" style="font-size: 12.5px; color: #7F1D1D; line-height: 1.5;"></p>
+            </div>
+        </div>
+    </div>
                 <!-- Modern Quick Action Bar -->
-                <div class="card">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-                        <h4 style="font-size: 14px; font-weight: 700; color: #0F172A; display: flex; align-items: center; gap: 8px;">
-                            <i class="ri-flashlight-line" style="color: #F59E0B;"></i> Quick Action Shortcuts
-                        </h4>
-                        <span style="font-size: 11.5px; color: #94A3B8;">Frequent operations</span>
-                    </div>
-                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                        <button type="button" class="btn" onclick="openAssetModal()"><i class="ri-add-circle-line"></i> Add Asset</button>
-                        <button type="button" class="btn" style="background: #10B981;" onclick="openEmployeeModal()"><i class="ri-user-add-line"></i> Add Employee</button>
-                        <button type="button" class="btn" style="background: #0284C7;" onclick="switchTab('assign')"><i class="ri-share-forward-line"></i> Assign Asset</button>
-                        <button type="button" class="btn" style="background: #0D9488;" onclick="switchTab('transfer')"><i class="ri-swap-line"></i> Transfer Asset</button>
-                        <button type="button" class="btn" style="background: #D97706;" onclick="switchTab('requests')"><i class="ri-inbox-line"></i> View Requests</button>
-                        <button type="button" class="btn" style="background: #6366F1;" onclick="switchTab('scanner')"><i class="ri-qr-scan-line"></i> Scan QR</button>
-                        <button type="button" class="btn" style="background: #475569; color: #FFF;" onclick="openConsumablesModal()"><i class="ri-box-3-line"></i> Consumables Stock</button>
-                        <button type="button" class="btn" style="background: #090D16; color: #FFFFFF;" onclick="window.open('stickers.html', '_blank')"><i class="ri-printer-line"></i> Print Stickers</button> 
-                    </div>
-                </div>
+<!-- Modern Quick Action Bar -->
+<!-- Modern Quick Action Bar -->
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+        <h4 style="font-size: 14px; font-weight: 700; color: #0F172A; margin: 0;">
+            Quick Action
+        </h4>
+        <span style="font-size: 11.5px; color: #94A3B8;">Frequent operations</span>
+    </div>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button type="button" class="btn" style="background: #0F172A; color: #FFFFFF; border: 1px solid #1E293B; padding: 6px 12px; font-size: 12px; border-radius: 6px;" onclick="openAssetModal()">Add Asset</button>
+        <button type="button" class="btn" style="background: #0F172A; color: #FFFFFF; border: 1px solid #1E293B; padding: 6px 12px; font-size: 12px; border-radius: 6px;" onclick="openEmployeeModal()">Add Employee</button>
+        <button type="button" class="btn" style="background: #0F172A; color: #FFFFFF; border: 1px solid #1E293B; padding: 6px 12px; font-size: 12px; border-radius: 6px;" onclick="switchTab('assign')">Assign Asset</button>
+        <button type="button" class="btn" style="background: #0F172A; color: #FFFFFF; border: 1px solid #1E293B; padding: 6px 12px; font-size: 12px; border-radius: 6px;" onclick="switchTab('transfer')">Transfer Asset</button>
+        <button type="button" class="btn" style="background: #0F172A; color: #FFFFFF; border: 1px solid #1E293B; padding: 6px 12px; font-size: 12px; border-radius: 6px;" onclick="switchTab('requests')">View Requests</button>
+        <button type="button" class="btn" style="background: #0F172A; color: #FFFFFF; border: 1px solid #1E293B; padding: 6px 12px; font-size: 12px; border-radius: 6px;" onclick="switchTab('scanner')">Scan QR</button>
+        <button type="button" class="btn" style="background: #0F172A; color: #FFFFFF; border: 1px solid #1E293B; padding: 6px 12px; font-size: 12px; border-radius: 6px;" onclick="openConsumablesModal()">Consumables Stock</button>
+        <button type="button" class="btn" style="background: #0F172A; color: #FFFFFF; border: 1px solid #1E293B; padding: 6px 12px; font-size: 12px; border-radius: 6px;" onclick="window.open('stickers.html', '_blank')">Print Stickers</button>
+    </div>
+</div>
 
                 <!-- Interactive Charts Row -->
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 24px;">
@@ -827,331 +836,350 @@
                 </div>
             </div> <!-- End Dashboard Tab -->
 
-                        <!-- ================= ASSETS INVENTORY TAB ================= -->
-            <div id="tab-assets" class="tab-content">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 14px;">
-                    <div>
-                        <h3 style="font-size: 20px; font-weight: 800; color: #0F172A; letter-spacing: -0.4px;">Hardware Assets Inventory</h3>
-                        <p style="font-size: 12.5px; color: var(--text-muted); margin-top: 2px;">Manage and monitor all company hardware units</p>
-                    </div>
-                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                        <button type="button" class="btn" style="background: #7C3AED;" onclick="openBulkImportModal()">
-                            <i class="ri-file-upload-line"></i> Import CSV
-                        </button>
-                        <button type="button" class="btn" style="background: #0D9488;" onclick="exportAssetsCSV()">
-                            <i class="ri-file-download-line"></i> Export CSV
-                        </button>
-                        <button type="button" class="btn" onclick="openAssetModal()">
-                            <i class="ri-add-line"></i> Add Asset
-                        </button>
-                    </div>
-                </div> 
+                       <!-- ================= ASSETS INVENTORY TAB ================= -->
+<!-- ================= ASSETS INVENTORY TAB ================= -->
+<div id="tab-assets" class="tab-content">
+    <style>
+        /* Compact top action buttons inside Assets Inventory */
+        #tab-assets .assets-top-actions .btn {
+            padding: 5px 11px !important;
+            font-size: 11.5px !important;
+            border-radius: 6px !important;
+            line-height: 1.2 !important;
+        }
 
-                <div class="card">
-                    <!-- Filters & Search Toolbar -->
-                    <div style="display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap;">
-                        <div style="position: relative; flex-grow: 1; min-width: 240px;">
-                            <input type="text" id="asset-search-input" class="form-control" placeholder="Search by Serial, Model, Vendor..." oninput="filterAssetsTable()" style="padding-left: 36px;">
-                            <i class="ri-search-2-line" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #94A3B8; font-size: 15px;"></i>
-                        </div>
-                        <select id="asset-filter-category" class="form-control" style="max-width: 200px;" onchange="filterAssetsTable()">
-                            <option value="">All Categories</option>
-                            <option value="Laptop">Laptop</option>
-                            <option value="Monitor">Monitor</option>
-                            <option value="Keyboard">Keyboard</option>
-                            <option value="Mouse">Mouse</option>
-                            <option value="Desktop PC">Desktop PC</option>
-                        </select>
-                        <select id="asset-filter-status" class="form-control" style="max-width: 180px;" onchange="filterAssetsTable()">
-                            <option value="">All Status</option>
-                            <option value="In Stock">In Stock</option>
-                            <option value="Assigned">Assigned</option>
-                            <option value="Under Repair">Under Repair</option>
-                            <option value="Scrapped">Scrapped</option>
-                        </select>
-                    </div>
+        /* Compact action buttons (including Repair Log) inside Assets table */
+        #tab-assets #assets-table-body button,
+        #tab-assets #assets-table-body .btn {
+            padding: 4px 8px !important;
+            font-size: 11px !important;
+            border-radius: 5px !important;
+            line-height: 1.2 !important;
+        }
+    </style>
 
-                    <!-- Assets Table -->
-                    <div class="table-container">
-                        <table class="table">
-                            <thead>
-                                <tr>
-                                    <th>Serial / Tag</th>
-                                    <th>Category</th>
-                                    <th>Purchase & Warranty</th>
-                                    <th>Vendor & Cost</th>
-                                    <th>Status</th>
-                                    <th style="text-align: right;">Action</th>
-                                </tr>
-                            </thead>
-                            <tbody id="assets-table-body"></tbody>
-                        </table>
-                    </div>
-                </div>
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 14px;">
+        <div>
+            <h3 style="font-size: 20px; font-weight: 800; color: #0F172A; letter-spacing: -0.4px;">Hardware Assets Inventory</h3>
+            <p style="font-size: 12.5px; color: var(--text-muted); margin-top: 2px;">Manage and monitor all company hardware units</p>
+        </div>
+        <div class="assets-top-actions" style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" class="btn" style="background: #0F172A; color: #FFFFFF; border: 1px solid #1E293B;" onclick="openBulkImportModal()">
+                Import CSV
+            </button>
+            <button type="button" class="btn" style="background: #0F172A; color: #FFFFFF; border: 1px solid #1E293B;" onclick="exportAssetsCSV()">
+                Export CSV
+            </button>
+            <button type="button" class="btn" style="background: #0F172A; color: #FFFFFF; border: 1px solid #1E293B;" onclick="openAssetModal()">
+                Add Asset
+            </button>
+        </div>
+    </div>
+
+    <div class="card">
+        <!-- Filters & Search Toolbar -->
+        <div style="display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap;">
+            <div style="position: relative; flex-grow: 1; min-width: 240px;">
+                <input type="text" id="asset-search-input" class="form-control" placeholder="Search by Serial, Model, Vendor..." oninput="filterAssetsTable()" style="padding-left: 36px;">
+                <i class="ri-search-2-line" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #94A3B8; font-size: 15px;"></i>
             </div>
+            <select id="asset-filter-category" class="form-control" style="max-width: 200px;" onchange="filterAssetsTable()">
+                <option value="">All Categories</option>
+                <option value="Laptop">Laptop</option>
+                <option value="Monitor">Monitor</option>
+                <option value="Keyboard">Keyboard</option>
+                <option value="Mouse">Mouse</option>
+                <option value="Desktop PC">Desktop PC</option>
+            </select>
+            <select id="asset-filter-status" class="form-control" style="max-width: 180px;" onchange="filterAssetsTable()">
+                <option value="">All Status</option>
+                <option value="In Stock">In Stock</option>
+                <option value="Assigned">Assigned</option>
+                <option value="Under Repair">Under Repair</option>
+                <option value="Scrapped">Scrapped</option>
+            </select>
+        </div>
+
+        <!-- Assets Table -->
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Serial / Tag</th>
+                        <th>Category</th>
+                        <th>Purchase & Warranty</th>
+                        <th>Vendor & Cost</th>
+                        <th>Status</th>
+                        <th style="text-align: right;">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="assets-table-body"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
 
             <!-- ================= EMPLOYEES & QR TAB ================= -->
-            <div id="tab-employees" class="tab-content">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 14px;">
-                    <div>
-                        <h3 style="font-size: 20px; font-weight: 800; color: #0F172A; letter-spacing: -0.4px;">Registered Employees & Assigned Assets</h3>
-                        <p style="font-size: 12.5px; color: var(--text-muted); margin-top: 2px;">View employee asset portfolios and generate instant QR identity</p>
-                    </div>
-                    <!-- IMPORT, EXPORT AUR ADD TEENO BUTTONS -->
-                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                        <button type="button" class="btn" style="background: #7C3AED;" onclick="openEmployeeBulkImportModal()">
-                            <i class="ri-file-upload-line"></i> Import CSV
-                        </button>
-                        <button type="button" class="btn" style="background: #0D9488;" onclick="downloadEmployeesCSV()">
-                            <i class="ri-file-download-line"></i> Export CSV
-                        </button>
-                        <button type="button" class="btn" onclick="openEmployeeModal()">
-                            <i class="ri-user-add-line"></i> Add Employee
-                        </button>
-                    </div>
-                </div>
+<div id="tab-employees" class="tab-content">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 14px;">
+        <div>
+            <h3 style="font-size: 20px; font-weight: 800; color: #0F172A; letter-spacing: -0.4px;">Registered Employees & Assigned Assets</h3>
+            <p style="font-size: 12.5px; color: var(--text-muted); margin-top: 2px;">View employee asset portfolios and generate instant QR identity</p>
+        </div>
+        <!-- IMPORT, EXPORT AUR ADD TEENO BUTTONS -->
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" class="btn" style="background: #0F172A; color: #FFFFFF; border: 1px solid #1E293B; padding: 5px 11px; font-size: 11.5px; border-radius: 6px;" onclick="openEmployeeBulkImportModal()">
+                Import CSV
+            </button>
+            <button type="button" class="btn" style="background: #0F172A; color: #FFFFFF; border: 1px solid #1E293B; padding: 5px 11px; font-size: 11.5px; border-radius: 6px;" onclick="downloadEmployeesCSV()">
+                Export CSV
+            </button>
+            <button type="button" class="btn" style="background: #0F172A; color: #FFFFFF; border: 1px solid #1E293B; padding: 5px 11px; font-size: 11.5px; border-radius: 6px;" onclick="openEmployeeModal()">
+                Add Employee
+            </button>
+        </div>
+    </div>
 
-                <div class="card">
-                    <div style="position: relative; margin-bottom: 20px;">
-                        <input type="text" class="form-control" placeholder="Search employees by Name, Emp ID, or Department..." oninput="renderEmployeesTable(this.value)" style="padding-left: 36px;">
-                        <i class="ri-user-search-line" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #94A3B8; font-size: 15px;"></i>
-                    </div>
-                    <div class="table-container">
-                        <table class="table">
-                            <thead>
-                                <tr>
-                                    <th>Emp ID</th>
-                                    <th>Name</th>
-                                    <th>Department</th>
-                                    <th>Assigned Assets</th>
-                                    <th>QR & Challan</th>
-                                    <th style="text-align: right;">Action</th>
-                                </tr>
-                            </thead>
-                            <tbody id="employees-table-body"></tbody>
-                        </table>
-                    </div>
-                </div>
+    <div class="card">
+        <div style="position: relative; margin-bottom: 20px;">
+            <input type="text" class="form-control" placeholder="Search employees by Name, Emp ID, or Department..." oninput="renderEmployeesTable(this.value)" style="padding-left: 36px;">
+            <i class="ri-user-search-line" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #94A3B8; font-size: 15px;"></i>
+        </div>
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Emp ID</th>
+                        <th>Name</th>
+                        <th>Department</th>
+                        <th>Assigned Assets</th>
+                        <th>QR & Challan</th>
+                        <th style="text-align: right;">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="employees-table-body"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+           <!-- ================= ASSIGN ASSET TAB ================= -->
+<div id="tab-assign" class="tab-content">
+    <div class="card" style="max-width: 620px; margin: 0 auto; padding: 32px;">
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border-color);">
+            <div style="width: 40px; height: 40px; background: #0F172A; border-radius: 8px; display: flex; align-items: center; justify-content: center; padding: 6px;">
+                <img src="./logo.w.png" alt="Argos Logo" style="width: 100%; height: 100%; object-fit: contain; display: block;" />
             </div>
-
-            <!-- ================= ASSIGN ASSET TAB ================= -->
-            <div id="tab-assign" class="tab-content">
-                <div class="card" style="max-width: 620px; margin: 0 auto; padding: 32px;">
-                    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border-color);">
-                        <div style="width: 40px; height: 40px; background: #EEF2FF; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--primary); font-size: 20px;">
-                            <i class="ri-share-forward-2-line"></i>
-                        </div>
-                        <div>
-                            <h3 style="font-size: 16px; font-weight: 700; color: #0F172A;">Assign Hardware Asset</h3>
-                            <p style="font-size: 12px; color: var(--text-muted);">Allocate stock hardware to an authorized employee</p>
-                        </div>
-                    </div>
-
-                    <form onsubmit="assignAsset(event)">
-                        <div style="margin-bottom: 18px;">
-                            <label style="font-size: 12px; font-weight: 600; display: block; margin-bottom: 6px; color: #334155;">Select Available Stock Asset</label>
-                            <div style="display: flex; gap: 8px;">
-                                <input type="text" id="modal-assign-search" class="form-control" list="stock-assets-datalist" placeholder="Type serial, category or model..." required oninput="populateStockDatalist()">
-                                <button type="button" class="btn" style="background: #334155;" onclick="openSelectAssetPopup()">
-                                    <i class="ri-list-check"></i> Browse
-                                </button>
-                            </div>
-                            <datalist id="stock-assets-datalist"></datalist>
-                        </div>
-
-                        <div style="margin-bottom: 18px;">
-                            <label style="font-size: 12px; font-weight: 600; display: block; margin-bottom: 6px; color: #334155;">Select Target Employee</label>
-                            <div style="display: flex; gap: 8px;">
-                                <input type="text" id="modal-assign-emp-search" class="form-control" list="assign-employees-datalist" placeholder="Type employee name or ID..." required oninput="populateEmployeeDatalist()">
-                                <button type="button" class="btn" style="background: #334155;" onclick="openSelectEmployeePopup()">
-                                    <i class="ri-user-search-line"></i> Browse
-                                </button>
-                            </div>
-                            <datalist id="assign-employees-datalist"></datalist>
-                        </div>
-
-                        <div style="margin-bottom: 24px;">
-                            <label style="font-size: 12px; font-weight: 600; display: block; margin-bottom: 6px; color: #334155;">Assignment Reason / Remarks</label>
-                            <input type="text" id="modal-assign-reason" class="form-control" placeholder="e.g. New Joiner Onboarding, Project Deployment...">
-                        </div>
-
-                        <button type="submit" class="btn" style="width: 100%; padding: 13px; font-size: 13.5px;">
-                            <i class="ri-check-line"></i> Confirm & Assign Asset
-                        </button>
-                    </form>
-                </div>
+            <div>
+                <h3 style="font-size: 16px; font-weight: 700; color: #0F172A; margin: 0;">Assign Hardware Asset</h3>
             </div>
+        </div>
 
-            <!-- ================= TRANSFER ASSET TAB ================= -->
-            <div id="tab-transfer" class="tab-content">
-                <div class="card" style="max-width: 620px; margin: 0 auto; padding: 32px;">
-                    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border-color);">
-                        <div style="width: 40px; height: 40px; background: #F0FDFA; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #0D9488; font-size: 20px;">
-                            <i class="ri-swap-box-line"></i>
-                        </div>
-                        <div>
-                            <h3 style="font-size: 16px; font-weight: 700; color: #0F172A;">Transfer Asset Handover</h3>
-                            <p style="font-size: 12px; color: var(--text-muted);">Reassign an active asset from one employee to another</p>
-                        </div>
-                    </div>
-
-                    <form onsubmit="transferAsset(event)">
-                        <div style="margin-bottom: 18px; position: relative;">
-                            <label style="font-size: 12px; font-weight: 600; display: block; margin-bottom: 6px; color: #334155;">Current Holder (Old Employee)</label>
-                            <div style="position: relative;">
-                                <input type="text" id="search-old-employee" class="form-control" placeholder="Search current employee..." autocomplete="off" onfocus="openEmpDropdown('old')" oninput="filterEmpDropdown('old')" style="padding-left: 36px;">
-                                <i class="ri-user-shared-line" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #94A3B8;"></i>
-                            </div>
-                            <input type="hidden" id="selected-old-emp-id">
-                            <div id="old-emp-custom-list" style="display: none; position: absolute; top: 100%; left: 0; right: 0; max-height: 200px; overflow-y: auto; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; z-index: 1000; box-shadow: 0 10px 25px rgba(0,0,0,0.12); margin-top: 4px;"></div>
-                        </div>
-
-                        <div style="margin-bottom: 18px;">
-                            <label style="font-size: 12px; font-weight: 600; display: block; margin-bottom: 6px; color: #334155;">Select Assigned Asset to Transfer</label>
-                            <select id="select-assigned-asset-dropdown" class="form-control">
-                                <option value="">First select an old employee...</option>
-                            </select>
-                        </div>
-
-                        <div style="margin-bottom: 18px;">
-                            <label style="font-size: 12px; font-weight: 600; display: block; margin-bottom: 6px; color: #334155;">Current Holder Detected</label>
-                            <input type="text" id="transfer-old-emp" class="form-control" readonly placeholder="Auto-detected..." style="background: #F8FAFC; color: #475569;">
-                        </div>
-
-                        <div style="margin-bottom: 18px; position: relative;">
-                            <label style="font-size: 12px; font-weight: 600; display: block; margin-bottom: 6px; color: #334155;">Select New Recipient Employee</label>
-                            <div style="position: relative;">
-                                <input type="text" id="transfer-new-emp-select" class="form-control" placeholder="Search new recipient employee..." autocomplete="off" onfocus="openEmpDropdown('new')" oninput="filterEmpDropdown('new')" style="padding-left: 36px;">
-                                <i class="ri-user-received-line" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #94A3B8;"></i>
-                            </div>
-                            <input type="hidden" id="selected-new-emp-id">
-                            <div id="new-emp-custom-list" style="display: none; position: absolute; top: 100%; left: 0; right: 0; max-height: 200px; overflow-y: auto; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; z-index: 1000; box-shadow: 0 10px 25px rgba(0,0,0,0.12); margin-top: 4px;"></div>
-                        </div>
-
-                        <div style="margin-bottom: 24px;">
-                            <label style="font-size: 12px; font-weight: 600; display: block; margin-bottom: 6px; color: #334155;">Transfer Reason (Optional)</label>
-                            <input type="text" id="transfer-reason" class="form-control" placeholder="e.g. Department change, replacement...">
-                        </div>
-
-                        <button type="submit" class="btn" style="width: 100%; padding: 13px; font-size: 13.5px; background: #0D9488;">
-                            <i class="ri-arrow-left-right-line"></i> Execute Asset Transfer
-                        </button>
-                    </form>
-                </div>
-            </div>
-
-            <!-- ================= RETURN ASSET TAB ================= -->
-            <div id="tab-return" class="tab-content">
-                <div class="card" style="max-width: 620px; margin: 0 auto; padding: 32px;">
-                    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border-color);">
-                        <div style="width: 40px; height: 40px; background: #F0FDF4; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #16A34A; font-size: 20px;">
-                            <i class="ri-inbox-unarchive-line"></i>
-                        </div>
-                        <div>
-                            <h3 style="font-size: 16px; font-weight: 700; color: #0F172A;">Return Asset to Inventory</h3>
-                            <p style="font-size: 12px; color: var(--text-muted);">Check-in assigned hardware back to available company stock</p>
-                        </div>
-                    </div>
-
-                    <form onsubmit="returnAssetToStock(event)">
-                        <div style="margin-bottom: 18px; position: relative;">
-                            <label style="font-size: 12px; font-weight: 600; display: block; margin-bottom: 6px; color: #334155;">Search Employee (Current Holder)</label>
-                            <div style="position: relative;">
-                                <input type="text" id="return-employee-search" class="form-control" placeholder="Type employee name or ID..." autocomplete="off" onfocus="openReturnEmpDropdown()" oninput="filterReturnEmpDropdown()" style="padding-left: 36px;">
-                                <i class="ri-user-search-line" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #94A3B8;"></i>
-                            </div>
-                            <input type="hidden" id="selected-return-emp-id">
-                            <div id="return-emp-custom-list" style="display: none; position: absolute; top: 100%; left: 0; right: 0; max-height: 200px; overflow-y: auto; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; z-index: 1000; box-shadow: 0 10px 25px rgba(0,0,0,0.12); margin-top: 4px;"></div>
-                        </div>
-
-                        <div style="margin-bottom: 18px;">
-                            <label style="font-size: 12px; font-weight: 600; display: block; margin-bottom: 6px; color: #334155;">Select Assigned Asset to Return</label>
-                            <select id="return-asset-dropdown" class="form-control">
-                                <option value="">First select an employee...</option>
-                            </select>
-                        </div>
-
-                        <div style="margin-bottom: 18px;">
-                            <label style="font-size: 12px; font-weight: 600; display: block; margin-bottom: 6px; color: #334155;">Current Holder Verification</label>
-                            <input type="text" id="return-current-holder" class="form-control" readonly placeholder="Auto-detected..." style="background: #F8FAFC; color: #475569;">
-                        </div>
-
-                        <div style="margin-bottom: 24px;">
-                            <label style="font-size: 12px; font-weight: 600; display: block; margin-bottom: 6px; color: #334155;">Reason for Return (Optional)</label>
-                            <input type="text" id="return-reason" class="form-control" placeholder="e.g. Employee offboarding, hardware upgrade...">
-                        </div>
-
-                        <button type="submit" class="btn" style="width: 100%; padding: 13px; font-size: 13.5px; background: #10B981;">
-                            <i class="ri-check-double-line"></i> Complete Return to Stock
-                        </button>
-                    </form>
-                </div>
-            </div>
-
-                        <!-- ================= PC SERVICE TAB ================= -->
-            <div id="tab-pc-service" class="tab-content">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 14px;">
-                    <div>
-                        <h3 style="font-size: 20px; font-weight: 800; color: #0F172A; letter-spacing: -0.4px;">PC Maintenance & Service Logs</h3>
-                        <p style="font-size: 12.5px; color: var(--text-muted); margin-top: 2px;">Track routine maintenance, cleaning, upgrades, and IT checks</p>
-                    </div>
-                    <div style="display: flex; gap: 10px;">
-                        <button type="button" class="btn" style="background: #0D9488;" onclick="downloadServiceReportPDF()">
-                            <i class="ri-file-pdf-2-line"></i> Download PDF
-                        </button>
-                        <button type="button" class="btn" onclick="openServiceModal()">
-                            <i class="ri-add-line"></i> Log Service
-                        </button>
-                    </div>
-                </div>
-
-                <div class="card">
-                    <div class="table-container">
-                        <table class="table">
-                            <thead>
-                                <tr>
-                                    <th>Asset Serial</th>
-                                    <th>Service Date</th>
-                                    <th>Assigned Technician</th>
-                                    <th>Maintenance Tasks</th>
-                                    <th>Health Status</th>
-                                </tr>
-                            </thead>
-                            <tbody id="service-table-body"></tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-
-            <!-- ================= ASSET REQUESTS TAB ================= -->
-            <div id="tab-requests" class="tab-content">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 14px;">
-                    <div>
-                        <h3 style="font-size: 20px; font-weight: 800; color: #0F172A; letter-spacing: -0.4px;">Employee Asset Requests</h3>
-                        <p style="font-size: 12.5px; color: var(--text-muted); margin-top: 2px;">Review, approve, and track pending hardware requests from staff</p>
-                    </div>
-                    <button type="button" class="btn" onclick="openRequestModal()">
-                        <i class="ri-add-line"></i> Submit Request
+        <form onsubmit="assignAsset(event)">
+            <div style="margin-bottom: 18px;">
+                <label style="font-size: 12px; font-weight: 600; display: block; margin-bottom: 6px; color: #334155;">Select Available Stock Asset</label>
+                <div style="display: flex; gap: 8px; align-items: center;">
+                    <input type="text" id="modal-assign-search" class="form-control" list="stock-assets-datalist" placeholder="Type serial, category or model..." required oninput="populateStockDatalist()">
+                    <button type="button" class="btn" style="background: #0F172A; color: #FFFFFF; border: 1px solid #1E293B; padding: 5px 11px; font-size: 11.5px; border-radius: 6px; line-height: 1.2; white-space: nowrap;" onclick="openSelectAssetPopup()">
+                        Browse
                     </button>
                 </div>
-
-                <div class="card">
-                    <div class="table-container">
-                        <table class="table">
-                            <thead>
-                                <tr>
-                                    <th>Request Date</th>
-                                    <th>Employee</th>
-                                    <th>Requirement Details</th>
-                                    <th>Request Status</th>
-                                    <th style="text-align: right;">Action</th>
-                                </tr>
-                            </thead>
-                            <tbody id="requests-table-body"></tbody>
-                        </table>
-                    </div>
-                </div>
+                <datalist id="stock-assets-datalist"></datalist>
             </div>
+
+            <div style="margin-bottom: 18px;">
+                <label style="font-size: 12px; font-weight: 600; display: block; margin-bottom: 6px; color: #334155;">Select Target Employee</label>
+                <div style="display: flex; gap: 8px; align-items: center;">
+                    <input type="text" id="modal-assign-emp-search" class="form-control" list="assign-employees-datalist" placeholder="Type employee name or ID..." required oninput="populateEmployeeDatalist()">
+                    <button type="button" class="btn" style="background: #0F172A; color: #FFFFFF; border: 1px solid #1E293B; padding: 5px 11px; font-size: 11.5px; border-radius: 6px; line-height: 1.2; white-space: nowrap;" onclick="openSelectEmployeePopup()">
+                        Browse
+                    </button>
+                </div>
+                <datalist id="assign-employees-datalist"></datalist>
+            </div>
+
+            <div style="margin-bottom: 24px;">
+                <label style="font-size: 12px; font-weight: 600; display: block; margin-bottom: 6px; color: #334155;">Assignment Reason / Remarks</label>
+                <input type="text" id="modal-assign-reason" class="form-control" placeholder="e.g. New Joiner Onboarding, Project Deployment...">
+            </div>
+
+            <button type="submit" class="btn" style="background: #0F172A; color: #FFFFFF; border: 1px solid #1E293B; width: 100%; padding: 11px 14px; font-size: 13px; border-radius: 6px;">
+                Confirm & Assign Asset
+            </button>
+        </form>
+    </div>
+</div>
+
+            <!-- ================= TRANSFER ASSET TAB ================= -->
+<div id="tab-transfer" class="tab-content">
+    <div class="card" style="max-width: 620px; margin: 0 auto; padding: 32px;">
+        <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border-color);">
+            <img src="./logoB.png" alt="Argos Logo" style="height: 44px; width: auto; object-fit: contain; display: block; background: transparent;" />
+            <div>
+                <h3 style="font-size: 16px; font-weight: 700; color: #0F172A; margin: 0;">Transfer Asset Handover</h3>
+            </div>
+        </div>
+
+        <form onsubmit="transferAsset(event)">
+            <div style="margin-bottom: 18px; position: relative;">
+                <label style="font-size: 12px; font-weight: 600; display: block; margin-bottom: 6px; color: #334155;">Current Holder (Old Employee)</label>
+                <div style="position: relative;">
+                    <input type="text" id="search-old-employee" class="form-control" autocomplete="off" onfocus="openEmpDropdown('old')" oninput="filterEmpDropdown('old')" style="padding-left: 36px;">
+                    <i class="ri-user-shared-line" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #94A3B8;"></i>
+                </div>
+                <input type="hidden" id="selected-old-emp-id">
+                <div id="old-emp-custom-list" style="display: none; position: absolute; top: 100%; left: 0; right: 0; max-height: 200px; overflow-y: auto; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; z-index: 1000; box-shadow: 0 10px 25px rgba(0,0,0,0.12); margin-top: 4px;"></div>
+            </div>
+
+            <div style="margin-bottom: 18px;">
+                <label style="font-size: 12px; font-weight: 600; display: block; margin-bottom: 6px; color: #334155;">Select Assigned Asset to Transfer</label>
+                <select id="select-assigned-asset-dropdown" class="form-control">
+                    <option value="">First select an old employee...</option>
+                </select>
+            </div>
+
+            <div style="margin-bottom: 18px;">
+                <label style="font-size: 12px; font-weight: 600; display: block; margin-bottom: 6px; color: #334155;">Current Holder Detected</label>
+                <input type="text" id="transfer-old-emp" class="form-control" readonly style="background: #F8FAFC; color: #475569;">
+            </div>
+
+            <div style="margin-bottom: 18px; position: relative;">
+                <label style="font-size: 12px; font-weight: 600; display: block; margin-bottom: 6px; color: #334155;">Select New Recipient Employee</label>
+                <div style="position: relative;">
+                    <input type="text" id="transfer-new-emp-select" class="form-control" autocomplete="off" onfocus="openEmpDropdown('new')" oninput="filterEmpDropdown('new')" style="padding-left: 36px;">
+                    <i class="ri-user-received-line" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #94A3B8;"></i>
+                </div>
+                <input type="hidden" id="selected-new-emp-id">
+                <div id="new-emp-custom-list" style="display: none; position: absolute; top: 100%; left: 0; right: 0; max-height: 200px; overflow-y: auto; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; z-index: 1000; box-shadow: 0 10px 25px rgba(0,0,0,0.12); margin-top: 4px;"></div>
+            </div>
+
+            <div style="margin-bottom: 24px;">
+                <label style="font-size: 12px; font-weight: 600; display: block; margin-bottom: 6px; color: #334155;">Transfer Reason (Optional)</label>
+                <input type="text" id="transfer-reason" class="form-control">
+            </div>
+
+            <button type="submit" class="btn" style="width: 100%; padding: 9px 14px; font-size: 12.5px; border-radius: 6px; background: #0F172A; color: #FFFFFF; border: 1px solid #1E293B;">
+                Execute Asset Transfer
+            </button>
+        </form>
+    </div>
+</div>
+
+
+           <!-- ================= RETURN ASSET TAB ================= -->
+<div id="tab-return" class="tab-content">
+    <div class="card" style="max-width: 620px; margin: 0 auto; padding: 32px;">
+        <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border-color);">
+            <img src="./logoB.png" alt="Argos Logo" style="height: 44px; width: auto; object-fit: contain; display: block; background: transparent;" />
+            <div>
+                <h3 style="font-size: 16px; font-weight: 700; color: #0F172A; margin: 0;">Return Asset to Inventory</h3>
+                <p style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">Check-in assigned hardware back to available company stock</p>
+            </div>
+        </div>
+
+        <form onsubmit="returnAssetToStock(event)">
+            <div style="margin-bottom: 18px; position: relative;">
+                <label style="font-size: 12px; font-weight: 600; display: block; margin-bottom: 6px; color: #334155;">Search Employee (Current Holder)</label>
+                <div style="position: relative;">
+                    <input type="text" id="return-employee-search" class="form-control" placeholder="Type employee name or ID..." autocomplete="off" onfocus="openReturnEmpDropdown()" oninput="filterReturnEmpDropdown()" style="padding-left: 36px;">
+                    <i class="ri-user-search-line" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #94A3B8;"></i>
+                </div>
+                <input type="hidden" id="selected-return-emp-id">
+                <div id="return-emp-custom-list" style="display: none; position: absolute; top: 100%; left: 0; right: 0; max-height: 200px; overflow-y: auto; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; z-index: 1000; box-shadow: 0 10px 25px rgba(0,0,0,0.12); margin-top: 4px;"></div>
+            </div>
+
+            <div style="margin-bottom: 18px;">
+                <label style="font-size: 12px; font-weight: 600; display: block; margin-bottom: 6px; color: #334155;">Select Assigned Asset to Return</label>
+                <select id="return-asset-dropdown" class="form-control">
+                    <option value="">First select an employee...</option>
+                </select>
+            </div>
+
+            <div style="margin-bottom: 18px;">
+                <label style="font-size: 12px; font-weight: 600; display: block; margin-bottom: 6px; color: #334155;">Current Holder Verification</label>
+                <input type="text" id="return-current-holder" class="form-control" readonly placeholder="Auto-detected..." style="background: #F8FAFC; color: #475569;">
+            </div>
+
+            <div style="margin-bottom: 24px;">
+                <label style="font-size: 12px; font-weight: 600; display: block; margin-bottom: 6px; color: #334155;">Reason for Return (Optional)</label>
+                <input type="text" id="return-reason" class="form-control">
+            </div>
+
+            <button type="submit" class="btn" style="width: 100%; padding: 10px 14px; font-size: 13px; border-radius: 6px; background: #0F172A; color: #FFFFFF; border: 1px solid #1E293B;">
+                Complete Return to Stock
+            </button>
+        </form>
+    </div>
+</div>
+
+
+          <!-- ================= PC SERVICE TAB ================= -->
+<div id="tab-pc-service" class="tab-content">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 14px;">
+        <div>
+            <h3 style="font-size: 20px; font-weight: 800; color: #0F172A; letter-spacing: -0.4px;">PC Maintenance & Service Logs</h3>
+            <p style="font-size: 12.5px; color: var(--text-muted); margin-top: 2px;">Track 6-month routine maintenance, cleaning, upgrades, and IT checks</p>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" class="btn" style="background: #0F172A; color: #FFFFFF; border: 1px solid #1E293B; padding: 5px 11px; font-size: 11.5px; border-radius: 6px; line-height: 1.2;" onclick="downloadServiceReportPDF()">
+                Download PDF
+            </button>
+            <button type="button" class="btn" style="background: #0F172A; color: #FFFFFF; border: 1px solid #1E293B; padding: 5px 11px; font-size: 11.5px; border-radius: 6px; line-height: 1.2;" onclick="openServiceModal()">
+                Log Service
+            </button>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Asset Serial</th>
+                        <th>Service Date</th>
+                        <th>Assigned Technician</th>
+                        <th>Maintenance Tasks</th>
+                        <th>Health Status</th>
+                    </tr>
+                </thead>
+                <tbody id="service-table-body"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+
+           <!-- ================= ASSET REQUESTS TAB ================= -->
+<div id="tab-requests" class="tab-content">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 14px;">
+        <div>
+            <h3 style="font-size: 20px; font-weight: 800; color: #0F172A; letter-spacing: -0.4px;">Employee Asset Requests</h3>
+            <p style="font-size: 12.5px; color: var(--text-muted); margin-top: 2px;">Review, approve, and track pending hardware requests from staff</p>
+        </div>
+        <button type="button" class="btn" style="background: #0F172A; color: #FFFFFF; border: 1px solid #1E293B; padding: 5px 11px !important; font-size: 11.5px !important; border-radius: 6px !important; line-height: 1.2 !important;" onclick="openRequestModal()">
+            Submit Request
+        </button>
+    </div>
+
+    <div class="card">
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Request Date</th>
+                        <th>Employee</th>
+                        <th>Requirement Details</th>
+                        <th>Request Status</th>
+                        <th style="text-align: right;">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="requests-table-body"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
 
             <!-- ================= QR SCANNER TAB ================= -->
             <div id="tab-scanner" class="tab-content">
@@ -1225,67 +1253,83 @@
                 </div>
             </div>
 
-            <!-- ================= SETTINGS & BACKUP TAB ================= -->
-            <div id="tab-settings" class="tab-content">
-                <div class="card" style="max-width: 620px; margin: 0 auto; padding: 32px;">
-                    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--border-color);">
-                        <div style="width: 42px; height: 42px; background: #F1F5F9; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #334155; font-size: 20px;">
-                            <i class="ri-lock-2-line"></i>
-                        </div>
-                        <div>
-                            <h3 style="font-size: 17px; font-weight: 700; color: #0F172A;">Manager Settings & Security</h3>
-                            <p style="font-size: 12px; color: var(--text-muted);">Manage administrator credentials, authorized users and backups</p>
-                        </div>
-                    </div>
+<!-- ================= SETTINGS & BACKUP TAB ================= -->
+<div id="tab-settings" class="tab-content">
+    <style>
+        /* Scoped compact styling for dynamically rendered Remove buttons inside Settings */
+        #tab-settings #access-emails-list button {
+            padding: 4px 9px !important;
+            font-size: 11px !important;
+            border-radius: 5px !important;
+            line-height: 1.2 !important;
+        }
+    </style>
 
-                    <!-- Change Password -->
-                    <form onsubmit="changeAdminPassword(event)" style="margin-bottom: 28px; background: #F8FAFC; padding: 20px; border-radius: 10px; border: 1px solid var(--border-color);">
-                        <h4 style="font-size: 13px; font-weight: 700; color: #1E293B; margin-bottom: 14px; display: flex; align-items: center; gap: 6px;">
-                            <i class="ri-key-2-line" style="color: var(--primary);"></i> Change Admin Password
-                        </h4>
-                        <div style="margin-bottom: 14px;">
-                            <label style="font-size: 12px; font-weight: 600; color: #334155; display: block; margin-bottom: 6px;">Current Password</label>
-                            <input type="password" id="set-curr-pass" class="form-control" required placeholder="Enter current password...">
-                        </div>
-                        <div style="margin-bottom: 16px;">
-                            <label style="font-size: 12px; font-weight: 600; color: #334155; display: block; margin-bottom: 6px;">New Secure Password</label>
-                            <input type="password" id="set-new-pass" class="form-control" required placeholder="Enter new strong password...">
-                        </div>
-                        <button type="submit" class="btn">
-                            <i class="ri-save-line"></i> Update Password
-                        </button>
-                    </form>
-
-                    <!-- Authorized Email List -->
-                    <div style="margin-bottom: 28px;">
-                        <h4 style="font-size: 13px; font-weight: 700; color: #1E293B; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
-                            <i class="ri-user-add-line" style="color: #0D9488;"></i> Authorized Management Emails
-                        </h4>
-                        <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">Allowed emails who can log into the system</p>
-                        <form onsubmit="addAccessEmail(event)" style="display: flex; gap: 10px; margin-bottom: 14px;">
-                            <input type="email" id="new-access-email" class="form-control" placeholder="user@argoswatch.com" required>
-                            <button type="submit" class="btn" style="background: #0D9488; white-space: nowrap;">
-                                <i class="ri-add-line"></i> Add Email
-                            </button>
-                        </form>
-                        <div id="access-emails-list" style="display: flex; flex-direction: column; gap: 8px;"></div>
-                    </div>
-
-                    <!-- System Backup -->
-                    <div style="padding-top: 20px; border-top: 1px solid var(--border-color);">
-                        <h4 style="font-size: 13px; font-weight: 700; color: #1E293B; margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
-                            <i class="ri-database-2-line" style="color: #475569;"></i> Complete Data Backup
-                        </h4>
-                        <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px;">Export an encrypted snapshot of all assets, assignments, and audit logs.</p>
-                        <button type="button" class="btn" style="background: #090D16; color: #F8FAFC; width: 100%; padding: 13px; font-size: 13.5px;" onclick="downloadSystemBackup()">
-                            <i class="ri-download-cloud-2-line"></i> Download Complete JSON Backup
-                        </button>
-                    </div>
-                </div>
+    <div class="card" style="max-width: 780px; margin: 0 auto; padding: 20px 24px;">
+        <!-- Header -->
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--border-color);">
+            <div style="width: 36px; height: 36px; background: #F1F5F9; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #334155; font-size: 18px;">
+                <i class="ri-lock-2-line"></i>
             </div>
+            <div>
+                <h3 style="font-size: 16px; font-weight: 700; color: #0F172A; margin: 0;">Settings & Security</h3>
+            </div>
+        </div>
 
-        </div> <!-- End content-area -->
-    </div> <!-- End main-wrapper -->
+        <!-- 2-Column Row: Password & Authorized Emails -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-bottom: 16px;">
+            <!-- Change Password -->
+            <form onsubmit="changeAdminPassword(event)" style="background: #F8FAFC; padding: 16px; border-radius: 8px; border: 1px solid var(--border-color); margin: 0;">
+                <h4 style="font-size: 13px; font-weight: 700; color: #1E293B; margin: 0 0 12px 0;">
+                    Change Admin Password
+                </h4>
+                <div style="margin-bottom: 10px;">
+                    <label style="font-size: 12px; font-weight: 600; color: #334155; display: block; margin-bottom: 4px;">Current Password</label>
+                    <input type="password" id="set-curr-pass" class="form-control" style="padding: 7px 10px; font-size: 12.5px;" required>
+                </div>
+                <div style="margin-bottom: 12px;">
+                    <label style="font-size: 12px; font-weight: 600; color: #334155; display: block; margin-bottom: 4px;">New Secure Password</label>
+                    <input type="password" id="set-new-pass" class="form-control" style="padding: 7px 10px; font-size: 12.5px;" required>
+                </div>
+                <button type="submit" class="btn" style="padding: 5px 11px; font-size: 11.5px; border-radius: 6px;">
+                    <i class="ri-save-line"></i> Update Password
+                </button>
+            </form>
+
+            <!-- Authorized Email List -->
+            <div style="background: #F8FAFC; padding: 16px; border-radius: 8px; border: 1px solid var(--border-color);">
+                <h4 style="font-size: 13px; font-weight: 700; color: #1E293B; margin: 0 0 12px 0;">
+                    Authorized Management Emails
+                </h4>
+                <form onsubmit="addAccessEmail(event)" style="display: flex; gap: 8px; margin-bottom: 10px;">
+                    <input type="email" id="new-access-email" class="form-control" style="padding: 7px 10px; font-size: 12.5px;" placeholder="user@argoswatch.com" required>
+                    <button type="submit" class="btn" style="background: #0D9488; padding: 5px 11px; font-size: 11.5px; border-radius: 6px; white-space: nowrap;">
+                        <i class="ri-add-line"></i> Add Email
+                    </button>
+                </form>
+                <div id="access-emails-list" style="display: flex; flex-direction: column; gap: 6px; max-height: 125px; overflow-y: auto;"></div>
+            </div>
+        </div>
+
+        <!-- System Backup Row -->
+        <div style="padding: 14px 16px; background: #F8FAFC; border: 1px solid var(--border-color); border-radius: 8px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+            <h4 style="font-size: 13px; font-weight: 700; color: #1E293B; margin: 0; display: flex; align-items: center; gap: 6px;">
+                <i class="ri-database-2-line" style="color: #475569;"></i> Complete Data Backup
+            </h4>
+            <button type="button" class="btn" style="background: #090D16; color: #F8FAFC; padding: 6px 12px; font-size: 11.5px; border-radius: 6px;" onclick="downloadSystemBackup()">
+                <i class="ri-download-cloud-2-line"></i> Download Complete JSON Backup
+            </button>
+        </div>
+
+        <!-- Session & Logout Row -->
+        <div style="margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+            <div style="font-size: 13px; font-weight: 700; color: #0F172A;">Session & Sign Out</div>
+            <button type="button" class="btn" style="background: #FEF2F2; color: #EF4444; border: 1px solid #FECACA; padding: 5px 11px; font-size: 11.5px; border-radius: 6px;" onclick="logoutSystem()">
+                <i class="ri-logout-box-r-line"></i> Logout
+            </button>
+        </div>
+    </div>
+</div>
         <!-- ================= MODALS & POPUPS ================= -->
 
     <!-- Print Modal -->
@@ -1312,16 +1356,24 @@
         </div>
     </div>
 
-    <!-- Employee Challan Modal -->
-    <div id="employeeChallanModal" class="modal-overlay">
-        <div class="modal-card" style="max-width: 620px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px;">
-                <h3 id="employee-challan-title" style="font-size: 16px; font-weight: 700; color: #0F172A; margin: 0;">IT Asset Handover Challan</h3>
-                <button type="button" onclick="closeEmployeeChallanModal()" style="background: none; border: none; font-size: 20px; cursor: pointer; color: #64748B;">&times;</button>
+   <!-- Employee Challan Modal -->
+<div id="employeeChallanModal" class="modal-overlay">
+    <div class="modal-card" style="max-width: 620px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <img src="./logo.png" alt="Argos IT Logo" style="height: 44px; width: auto; max-width: 140px; object-fit: contain; display: block; background: transparent; filter: drop-shadow(0 0 1px rgba(15, 23, 42, 0.35));" />
+                <h3 id="employee-challan-title" style="font-size: 16px; font-weight: 700; color: #0F172A; margin: 0;">Employee Challan</h3>
             </div>
-            <div id="employee-challan-body" style="font-size: 13px; line-height: 1.6; padding: 10px 0;"></div>
+            <button type="button" class="no-print" onclick="closeEmployeeChallanModal()" style="background: none; border: none; font-size: 20px; line-height: 1; cursor: pointer; color: #475569;">&times;</button>
+        </div>
+        <div id="employee-challan-body" style="font-size: 13px; line-height: 1.6; padding: 10px 0;"></div>
+        <div class="no-print" style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px;">
+            <button type="button" class="btn" style="background: #0F172A; color: #FFFFFF; border: 1px solid #1E293B; padding: 5px 11px; font-size: 11.5px; border-radius: 6px;" onclick="sendChallanViaEmail()">Send via Email</button>
+            <button type="button" class="btn" style="background: #0F172A; color: #FFFFFF; border: 1px solid #1E293B; padding: 5px 11px; font-size: 11.5px; border-radius: 6px;" onclick="window.print()">Print Challan</button>
+            <button type="button" class="btn" style="background: #0F172A; color: #FFFFFF; border: 1px solid #1E293B; padding: 5px 11px; font-size: 11.5px; border-radius: 6px;" onclick="closeEmployeeChallanModal()">Close</button>
         </div>
     </div>
+</div>
 
     <!-- Select Asset Browse Popup -->
     <div id="selectAssetModal" class="modal-overlay">
