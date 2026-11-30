@@ -559,19 +559,35 @@ function openAssetDetailModal(serial) {
     let emp = a.assignedTo ? employees.find(e => e.id === a.assignedTo) : null;
     let assignedInfo = emp ? emp.name + ' (ID: ' + emp.id + ', Dept: ' + emp.dept + ')' : 'Not Assigned / In Stock';
 
-    contentEl.innerHTML =
-        '<p><strong>Serial Number:</strong> ' + a.serial + '</p>' +
-        '<p><strong>Category:</strong> ' + a.category + '</p>' +
-        '<p><strong>Model:</strong> ' + (a.model || 'N/A') + '</p>' +
-        '<p><strong>RAM:</strong> ' + (a.ram || 'N/A') + '</p>' +
-        '<p><strong>Processor:</strong> ' + (a.processor || 'N/A') + '</p>' +
-        '<p><strong>Graphics Card:</strong> ' + (a.graphics || 'N/A') + '</p>' +
-        '<p><strong>Status:</strong> ' + a.status + '</p>' +
-        '<p><strong>Current Holder:</strong> ' + assignedInfo + '</p>' +
-        '<p><strong>Purchase Date:</strong> ' + a.date + '</p>' +
-        '<p><strong>Vendor:</strong> ' + (a.vendor || 'N/A') + '</p>' +
-        '<p><strong>Cost:</strong> ₹' + (a.cost || 0) + '</p>' +
-        '<p><strong>Invoice Number:</strong> ' + (a.invoiceNo || 'N/A') + '</p>';
+    const rows = [
+        ['Serial Number', a.serial || 'N/A'],
+        ['Category', a.category || 'N/A'],
+        ['Model', a.model || 'N/A'],
+        ['RAM', a.ram || 'N/A'],
+        ['Processor', a.processor || 'N/A'],
+        ['Graphics Card', a.graphics || 'N/A'],
+        ['Status', a.status || 'N/A'],
+        ['Current Holder', assignedInfo],
+        ['Purchase Date', a.date || 'N/A'],
+        ['Vendor', a.vendor || 'N/A'],
+        ['Cost', '₹' + (a.cost || 0)],
+        ['Invoice Number', a.invoiceNo || 'N/A']
+    ];
+
+    contentEl.innerHTML = `
+        <div class="argos-asset-table-wrap">
+            <table class="argos-asset-table">
+                <tbody>
+                    ${rows.map(([label, value]) => `
+                        <tr>
+                            <th>${label}</th>
+                            <td>${value}</td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+        </div>
+    `;
 
     document.getElementById('assetDetailModal').style.display = 'flex';
 }
@@ -601,6 +617,7 @@ function startQrScanner() {
         alert("QR Scanner library not loaded properly!");
     }
 }
+
 function stopQrScanner() {
     if (html5QrCode) {
         html5QrCode.stop().then(() => {
@@ -652,54 +669,165 @@ function renderEmployeesTable(searchQuery = '') {
     });
 }
 
+function escapeHtml(value) {
+    return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function getAssignedAssetRowsHtml(assignedSerials) {
+    const serialList = Array.isArray(assignedSerials) ? assignedSerials : [];
+
+    if (serialList.length === 0) {
+        return `
+            <tr>
+                <td colspan="4" class="argos-emp-empty">None currently assigned</td>
+            </tr>
+        `;
+    }
+
+    return serialList.map(serial => {
+        const assetObj = Array.isArray(assets)
+            ? assets.find(item => item && item.serial === serial)
+            : null;
+
+        const serialNo = serial || 'N/A';
+        const category = assetObj && assetObj.category ? assetObj.category : 'Hardware';
+        const model = assetObj && assetObj.model ? assetObj.model : 'N/A';
+        const status = assetObj && assetObj.status ? assetObj.status : 'Assigned';
+
+        return `
+            <tr>
+                <td><strong>${escapeHtml(serialNo)}</strong></td>
+                <td>${escapeHtml(category)}</td>
+                <td>${escapeHtml(model)}</td>
+                <td><span class="argos-emp-badge">${escapeHtml(status)}</span></td>
+            </tr>
+        `;
+    }).join('');
+}
+
+function getEmployeeHistoryHtml(employeeName) {
+    const historyList = Array.isArray(assignmentHistory)
+        ? assignmentHistory.filter(entry =>
+            entry &&
+            entry.details &&
+            employeeName &&
+            String(entry.details).toLowerCase().includes(String(employeeName).toLowerCase())
+        )
+        : [];
+
+    if (historyList.length === 0) {
+        return `<div class="argos-emp-empty-box">No past activity logs recorded for this employee.</div>`;
+    }
+
+    const itemsHtml = historyList
+        .slice()
+        .reverse()
+        .map(entry => {
+            const logDate = entry.date || 'N/A';
+            const logType = entry.type || 'Update';
+            const logDetails = entry.details || '';
+            return `
+                <li>
+                    <strong>[${escapeHtml(logDate)}]</strong> ${escapeHtml(logType)}: ${escapeHtml(logDetails)}
+                </li>
+            `;
+        })
+        .join('');
+
+    return `<ul class="argos-emp-history-list">${itemsHtml}</ul>`;
+}
+
 function openEmployeeDetailModal(empId) {
-    const emp = employees.find(e => e.id === empId);
+    if (!Array.isArray(employees)) return;
+
+    const emp = employees.find(e => e && e.id === empId);
     if (!emp) return;
+
     const titleEl = document.getElementById('emp-detail-title');
     const contentEl = document.getElementById('emp-detail-content');
-    if (!titleEl || !contentEl) return;
+    const modalEl = document.getElementById('employeeDetailModal');
 
-    titleEl.innerText = "Employee Profile: " + emp.name + " (" + emp.id + ")";
+    if (!titleEl || !contentEl || !modalEl) return;
 
-    let assignedListHtml = '<ul style="margin-left: 20px; margin-top: 5px;">';
-    if (emp.assigned && emp.assigned.length > 0) {
-        emp.assigned.forEach(serial => {
-            let ast = assets.find(a => a.serial === serial);
-            let cat = ast ? ast.category : 'Hardware';
-            let model = ast && ast.model ? ast.model : 'N/A';
-            assignedListHtml += '<li><strong>' + serial + '</strong> - ' + cat + ' (' + model + ') [Assigned]</li>';
-        });
-    } else {
-        assignedListHtml = '<span>None currently assigned</span>';
-    }
-    assignedListHtml += '</ul>';
+    const empName = emp.name || 'N/A';
+    const empCode = emp.id || 'N/A';
+    const empDept = emp.dept || 'N/A';
+    const empEmail = emp.email || 'N/A';
+    const assignedCount = Array.isArray(emp.assigned) ? emp.assigned.length : 0;
 
-    let empHistory = assignmentHistory.filter(h => h.details && h.details.includes(emp.name));
-    let historyHtml = '<ul style="margin-left: 20px; margin-top: 5px; font-size: 12px; color: var(--text-muted);">';
-    if (empHistory.length > 0) {
-        empHistory.slice().reverse().forEach(h => {
-            historyHtml += '<li>[' + h.date + '] ' + h.type + ': ' + h.details + '</li>';
-        });
-    } else {
-        historyHtml += '<li>No past activity logs recorded for this employee.</li>';
-    }
-    historyHtml += '</ul>';
+    titleEl.innerText = `Employee Profile: ${empName} (${empCode})`;
 
-    contentEl.innerHTML =
-        '<p><strong>Name:</strong> ' + emp.name + '</p>' +
-        '<p><strong>Employee ID:</strong> ' + emp.id + '</p>' +
-        '<p><strong>Department:</strong> ' + (emp.dept || 'N/A') + '</p>' +
-        '<p><strong>Email:</strong> ' + (emp.email || 'N/A') + '</p>' +
-        '<hr style="margin: 12px 0; border:0; border-top:1px solid var(--border-color);">' +
-        '<p style="font-weight:650;">Currently Assigned Assets:</p>' +
-        assignedListHtml +
-        '<hr style="margin: 12px 0; border:0; border-top:1px solid var(--border-color);">' +
-        '<p style="font-weight:650;">Assignment & Transfer History:</p>' +
-        historyHtml;
+    const profileRows = [
+        ['Name', empName],
+        ['Employee ID', empCode],
+        ['Department', empDept],
+        ['Email', empEmail]
+    ];
 
-    document.getElementById('employeeDetailModal').style.display = 'flex';
+    const profileRowsHtml = profileRows
+        .map(([label, value]) => `
+            <tr>
+                <th>${escapeHtml(label)}</th>
+                <td>${escapeHtml(value)}</td>
+            </tr>
+        `)
+        .join('');
+
+    const assignedRowsHtml = getAssignedAssetRowsHtml(emp.assigned);
+    const historyHtml = getEmployeeHistoryHtml(empName);
+
+    contentEl.innerHTML = `
+        <div class="argos-emp-section">
+            <div class="argos-emp-section-title">Employee Details</div>
+            <div class="argos-asset-table-wrap">
+                <table class="argos-asset-table">
+                    <tbody>
+                        ${profileRowsHtml}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="argos-emp-section">
+            <div class="argos-emp-section-title">Currently Assigned Assets (${assignedCount})</div>
+            <div class="argos-asset-table-wrap">
+                <table class="argos-emp-subtable">
+                    <thead>
+                        <tr>
+                            <th>Serial No.</th>
+                            <th>Category</th>
+                            <th>Model</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${assignedRowsHtml}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="argos-emp-section" style="margin-bottom: 0;">
+            <div class="argos-emp-section-title">Assignment &amp; Transfer History</div>
+            ${historyHtml}
+        </div>
+    `;
+
+    modalEl.style.display = 'flex';
 }
-function closeEmployeeDetailModal() { document.getElementById('employeeDetailModal').style.display = 'none'; }
+
+function closeEmployeeDetailModal() {
+    const modalEl = document.getElementById('employeeDetailModal');
+    if (modalEl) {
+        modalEl.style.display = 'none';
+    }
+}
+
 
 function openEmployeeQR(empId) {
     const emp = employees.find(e => e.id === empId);

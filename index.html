@@ -24,16 +24,16 @@
         --primary-hover: #4338CA;
         --primary-light: #EEF2FF;
         --primary-glow: rgba(79, 70, 229, 0.15);
-        
+
         --sidebar-bg: #090D16;
         --sidebar-surface: #111827;
         --sidebar-hover: #1F2937;
         --sidebar-border: rgba(255, 255, 255, 0.08);
-        
+
         --bg-color: #F8FAFC;
         --card-bg: #FFFFFF;
         --card-subtle: #F1F5F9;
-        
+
         --text-main: #0F172A;
         --text-muted: #64748B;
         --text-subtle: #94A3B8;
@@ -511,7 +511,7 @@
     }
 
     /* Spacing & Alignments */
-    #employees-table-body td div, 
+    #employees-table-body td div,
     #employees-table-body button,
     td button {
         margin-right: 6px;
@@ -524,28 +524,160 @@
         align-items: center;
     }
 
+    /* ================= MODAL DETAIL TABLES ================= */
+    .argos-asset-table-wrap {
+        border: 1px solid #E2E8F0;
+        border-radius: 8px;
+        overflow: hidden;
+        background: #FFFFFF;
+    }
+
+    .argos-asset-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12.5px;
+    }
+
+    .argos-asset-table tr {
+        border-bottom: 1px solid #E2E8F0;
+    }
+
+    .argos-asset-table tr:last-child {
+        border-bottom: none;
+    }
+
+    .argos-asset-table th {
+        width: 38%;
+        text-align: left;
+        padding: 8px 12px;
+        background: #F8FAFC;
+        color: #334155;
+        font-weight: 700;
+        border-right: 1px solid #E2E8F0;
+    }
+
+    .argos-asset-table td {
+        padding: 8px 12px;
+        color: #0F172A;
+        font-weight: 500;
+        word-break: break-word;
+    }
+
+    .argos-emp-section {
+        margin-bottom: 16px;
+    }
+
+    .argos-emp-section-title {
+        font-size: 12px;
+        font-weight: 700;
+        color: #0F172A;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        margin-bottom: 8px;
+    }
+
+    .argos-emp-subtable {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12.5px;
+    }
+
+    .argos-emp-subtable th {
+        text-align: left;
+        padding: 8px 12px;
+        background: #F8FAFC;
+        color: #334155;
+        font-weight: 700;
+        border-bottom: 1px solid #E2E8F0;
+        border-right: 1px solid #E2E8F0;
+    }
+
+    .argos-emp-subtable th:last-child {
+        border-right: none;
+    }
+
+    .argos-emp-subtable td {
+        padding: 8px 12px;
+        color: #0F172A;
+        border-bottom: 1px solid #E2E8F0;
+        border-right: 1px solid #E2E8F0;
+    }
+
+    .argos-emp-subtable td:last-child {
+        border-right: none;
+    }
+
+    .argos-emp-subtable tr:last-child td {
+        border-bottom: none;
+    }
+
+    .argos-emp-badge {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 600;
+        background: #EFF6FF;
+        color: #1E40AF;
+        border: 1px solid #BFDBFE;
+    }
+
+    .argos-emp-history-list {
+        margin: 0;
+        padding-left: 18px;
+        font-size: 12.5px;
+        color: #334155;
+        line-height: 1.6;
+    }
+
+    .argos-emp-empty,
+    .argos-emp-empty-box {
+        font-size: 12px;
+        color: #64748B;
+        padding: 10px 12px;
+    }
+
+    .argos-emp-empty-box {
+        background: #F8FAFC;
+        border: 1px solid #E2E8F0;
+        border-radius: 8px;
+    }
+
+    /* ================= PRINT STYLES ================= */
     @media print {
-    .no-print,
-    .challan-actions {
-        display: none !important;
+        .no-print,
+        .challan-actions {
+            display: none !important;
+        }
+
+        body * {
+            visibility: hidden;
+        }
+
+        #employeeChallanModal,
+        #employeeChallanModal * {
+            visibility: visible;
+        }
+
+        #employeeChallanModal {
+            position: static !important;
+            background: transparent !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+
+        .argos-asset-table-wrap {
+            border: 1px solid #CBD5E1;
+            box-shadow: none;
+        }
+
+        .argos-emp-badge {
+            border: 1px solid #94A3B8;
+            background: #FFFFFF;
+            color: #0F172A;
+        }
     }
 
-    body * {
-        visibility: hidden;
-    }
-
-    #employeeChallanModal,
-    #employeeChallanModal * {
-        visibility: visible;
-    }
-
-    #employeeChallanModal {
-        position: static !important;
-        background: transparent !important;
-        padding: 0 !important;
-        margin: 0 !important;
-    }
-}
 </style>
 </head>
 
@@ -1517,27 +1649,27 @@
     </div>
 
     <!-- Employee Detail Modal -->
-    <div id="employeeDetailModal" class="modal-overlay">
-        <div class="modal-card">
-            <h3 id="emp-detail-title" style="font-size: 16px; font-weight: 700; color: #0F172A; margin-bottom: 12px;">Employee Profile</h3>
-            <div id="emp-detail-content" style="margin-top: 15px; font-size: 13px; line-height: 1.6;"></div>
-            <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
-                <button type="button" class="btn" style="background:#64748B;" onclick="closeEmployeeDetailModal()">Close</button>
-            </div>
+<div id="employeeDetailModal" class="modal-overlay">
+    <div class="modal-card">
+        <h3 id="emp-detail-title" style="font-size: 16px; font-weight: 700; color: #0F172A; margin-bottom: 12px;">Employee Details</h3>
+        <div id="emp-detail-content" style="margin-top: 15px; font-size: 13px; line-height: 1.6;"></div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+            <button type="button" class="btn" style="background: #0F172A; color: #FFFFFF; border: 1px solid #1E293B; padding: 5px 11px; border-radius: 6px; font-size: 12px; font-weight: 600; line-height: 1.2;" onclick="closeEmployeeDetailModal()">Close</button>
         </div>
     </div>
+</div>
 
     <!-- Asset Detail Modal -->
     <div id="assetDetailModal" class="modal-overlay">
         <div class="modal-card">
             <h3 id="asset-detail-title" style="font-size: 16px; font-weight: 700; color: #0F172A; margin-bottom: 12px;">Asset Details</h3>
             <div id="asset-detail-content" style="margin-top: 15px; font-size: 13px; line-height: 1.6;"></div>
-            <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
-                <button type="button" class="btn" style="background:#64748B;" onclick="closeAssetDetailModal()">Close</button>
+            <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+                <button type="button" class="btn" style="background: #0F172A; color: #FFFFFF; border: 1px solid #1E293B; padding: 5px 11px; border-radius: 6px; font-size: 12px; font-weight: 600; line-height: 1.2;" onclick="closeAssetDetailModal()">Close</button>
             </div>
         </div>
     </div>
-
+    
     <!-- Dashboard Popup Modal -->
     <div id="dashboardPopupModal" class="modal-overlay">
         <div class="modal-card">
