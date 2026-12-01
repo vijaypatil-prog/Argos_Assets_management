@@ -643,7 +643,7 @@
         border-radius: 8px;
     }
 
-   /* ================= PRINT STYLES ================= */
+ /* ================= PRINT STYLES ================= */
 @media print {
     @page {
         size: A4 portrait;
@@ -704,6 +704,26 @@
         transform: none !important;
     }
 
+    #employeeChallanModal .modal-card > div:first-child {
+        display: flex !important;
+        justify-content: center !important;
+        align-items: center !important;
+    }
+
+    #employeeChallanModal .modal-card > div:first-child button,
+    #employeeChallanModal .modal-card > div:first-child .close-btn,
+    #employeeChallanModal .modal-card > div:first-child [onclick*="close"] {
+        display: none !important;
+    }
+
+    #employeeChallanModal .modal-card > div:first-child h3,
+    #employeeChallanModal .modal-card > div:first-child h2,
+    #employeeChallanModal .modal-card > div:first-child .modal-title,
+    #employee-challan-title {
+        width: 100% !important;
+        text-align: center !important;
+    }
+
     .argos-asset-table-wrap {
         border: 1px solid #CBD5E1;
         box-shadow: none;
@@ -742,6 +762,15 @@
 }
 
 /* ================= HANDOVER DOCUMENT STYLES (SCREEN + PRINT) ================= */
+#employeeChallanModal .modal-card > div:first-child h3,
+#employeeChallanModal .modal-card > div:first-child h2,
+#employeeChallanModal .modal-card > div:first-child .modal-title,
+#employee-challan-title {
+    flex: 1;
+    text-align: center !important;
+    margin: 0 auto !important;
+}
+
 .handover-doc-box {
     background: #FFFFFF;
     color: #0F172A;
@@ -751,6 +780,11 @@
     font-family: "Segoe UI", Arial, sans-serif;
 }
 
+.handover-layout-flow {
+    display: flex;
+    flex-direction: column;
+}
+
 .handover-doc-header {
     display: flex;
     justify-content: space-between;
@@ -758,6 +792,20 @@
     border-bottom: 2px solid #0F172A;
     padding-bottom: 12px;
     margin-bottom: 14px;
+}
+
+.handover-top-meta {
+    justify-content: flex-end !important;
+    padding-bottom: 10px !important;
+    margin-bottom: 14px !important;
+}
+
+.handover-meta-inline {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    font-size: 12px;
+    color: #1E293B;
 }
 
 .handover-doc-title {
@@ -779,6 +827,17 @@
     margin-bottom: 14px;
     font-size: 12.5px;
     color: #1E293B;
+}
+
+.handover-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    margin: 6px 0 14px 0;
+}
+
+.handover-table-wrap .handover-table {
+    margin: 0 auto !important;
+    width: 100%;
 }
 
 .handover-table {
@@ -811,6 +870,11 @@
     border: 1px solid #CBD5E1;
     border-left: 4px solid #0F172A;
     border-radius: 4px;
+}
+
+.handover-layout-flow .handover-policy-box {
+    margin-top: 8px !important;
+    margin-bottom: 18px !important;
 }
 
 .handover-policy-title {
@@ -846,6 +910,11 @@
     padding-top: 10px;
 }
 
+.handover-layout-flow .handover-sign-grid {
+    margin-top: auto !important;
+    padding-top: 14px !important;
+}
+
 .handover-sign-line {
     border-top: 1px solid #334155;
     padding-top: 6px;
@@ -853,6 +922,80 @@
     font-weight: 500;
     color: #1E293B;
 }
+
+/* ================= INVENTORY TABLE ALIGNMENT FIX (CLEAN) ================= */
+.main-content .table-responsive,
+.main-content .table-container,
+.main-content [class*="table-wrap"],
+.content-area [class*="table-wrap"] {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.main-content table,
+.content-area table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    table-layout: fixed !important;
+}
+
+.main-content table th,
+.main-content table td,
+.content-area table th,
+.content-area table td {
+    padding: 12px 14px !important;
+    text-align: left !important;
+    vertical-align: middle !important;
+    box-sizing: border-box !important;
+    word-wrap: break-word !important;
+    overflow-wrap: break-word !important;
+}
+
+/* 6 Columns Exact Width Distribution */
+.main-content table th:nth-child(1),
+.main-content table td:nth-child(1),
+.content-area table th:nth-child(1),
+.content-area table td:nth-child(1) {
+    width: 17% !important; /* SERIAL / TAG */
+}
+
+.main-content table th:nth-child(2),
+.main-content table td:nth-child(2),
+.content-area table th:nth-child(2),
+.content-area table td:nth-child(2) {
+    width: 14% !important; /* CATEGORY */
+}
+
+.main-content table th:nth-child(3),
+.main-content table td:nth-child(3),
+.content-area table th:nth-child(3),
+.content-area table td:nth-child(3) {
+    width: 21% !important; /* PURCHASE & WARRANTY */
+}
+
+.main-content table th:nth-child(4),
+.main-content table td:nth-child(4),
+.content-area table th:nth-child(4),
+.content-area table td:nth-child(4) {
+    width: 20% !important; /* VENDOR & COST */
+}
+
+.main-content table th:nth-child(5),
+.main-content table td:nth-child(5),
+.content-area table th:nth-child(5),
+.content-area table td:nth-child(5) {
+    width: 13% !important; /* STATUS */
+    text-align: center !important;
+}
+
+.main-content table th:nth-child(6),
+.main-content table td:nth-child(6),
+.content-area table th:nth-child(6),
+.content-area table td:nth-child(6) {
+    width: 15% !important; /* ACTION */
+    text-align: right !important;
+}
+
 
 </style>
 </head>
@@ -989,6 +1132,7 @@
     </div>
 
     <div class="content-area">
+
             <!-- ================= DASHBOARD TAB ================= -->
 <div id="tab-dashboard" class="tab-content active">
     <!-- Stats Grid with Modern Cards -->

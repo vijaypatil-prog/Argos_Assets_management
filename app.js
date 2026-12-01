@@ -934,9 +934,9 @@ function escapeHandoverHtml(value) {
 
     if (bodyEl) {
         bodyEl.innerHTML = `
-            <div class="handover-doc-box">
-                <div class="handover-doc-header" style="justify-content: flex-end; padding-bottom: 10px; margin-bottom: 14px;">
-                    <div style="display: flex; gap: 20px; align-items: center; font-size: 12px; color: #1E293B;">
+            <div class="handover-doc-box handover-layout-flow">
+                <div class="handover-doc-header handover-top-meta">
+                    <div class="handover-meta-inline">
                         <div><strong>Date:</strong> ${escapeHandoverHtml(docDate)}</div>
                         <div><strong>Total Assets:</strong> ${assignedSerials.length}</div>
                     </div>
@@ -949,7 +949,7 @@ function escapeHandoverHtml(value) {
                     <div><strong>Email:</strong> ${escapeHandoverHtml(empEmail)}</div>
                 </div>
 
-                <div style="overflow-x: auto;">
+                <div class="handover-table-wrap">
                     <table class="handover-table">
                         <thead>
                             <tr>
@@ -989,6 +989,7 @@ function escapeHandoverHtml(value) {
         modal.style.display = 'flex';
     }
 }
+
 
 function sendChallanEmail(empId) {
     const targetId = String(empId ?? "").trim().toLowerCase();
